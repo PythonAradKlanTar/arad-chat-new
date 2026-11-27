@@ -1,0 +1,1684 @@
+ARAD CHAT v0.5 — متن یکپارچه سورس پروژه (نسخه ویرایش‌شده مالک)
+این فایل برای مشاهده و ویرایش در Notepad است؛ اجرای مستقیم ندارد.
+هر بخش با مسیر اصلی فایل مشخص شده است.
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/.env.example
+################################################################################
+
+VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
+
+# Optional TURN relay for reliable calls on restrictive networks.
+# STUN-only calls may fail on some NATs/firewalls. Use a TURN service you control.
+VITE_TURN_URL=
+VITE_TURN_USERNAME=
+VITE_TURN_CREDENTIAL=
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/.gitignore
+################################################################################
+
+node_modules/
+dist/
+.env
+.DS_Store
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/CHANGELOG_FA.md
+################################################################################
+
+# تغییرات ARAD CHAT v0.5
+
+- ادغام سورس موجود نسخه قبلی در یک پروژه واحد.
+- افزودن بخش پنل اختصاصی مالک و نمایش شناسه نمایشی 666.
+- نمایش هویت مالک در نوار بالای برنامه پس از تشخیص نقش owner از دیتابیس.
+- افزودن حذف دائمی کاربر در Edge Function با نقش owner و تأیید `DELETE USER`.
+- بهبود رابط تماس صوتی و کنترل میکروفون.
+- افزودن مهلت ۴۵ ثانیه‌ای برای تماس بی‌پاسخ.
+- افزودن تنظیم اختیاری TURN برای شبکه‌های محدود.
+- افزودن Migration 005 برای حفاظت از فیلدهای سیگنالینگ تماس.
+- افزودن دستورالعمل bootstrap مالک.
+
+- تعیین ایمیل bootstrap مالک به `arezopourahmad902@gmail.com` (پس از تأیید حساب باید SQL اجرا شود).
+- افزودن دکمه بن در نتایج جست‌وجوی کاربران که فقط برای مالک نمایش داده می‌شود.
+- افزودن دکمه مستقل «ورود مالک» در صفحه ورود با بررسی نقش owner در جدول staff_roles؛ ورود کاربران عادی از این مسیر رد می‌شود.
+- محدودکردن بن/رفع بن در Edge Function به نقش owner؛ حذف رمز مشترک ناامن برای پنل بن.
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/FEATURES_FA.md
+################################################################################
+
+# وضعیت قابلیت‌های ARAD CHAT نسخه ۰٫۳
+
+## در کد این بسته پیاده‌سازی شده
+- ثبت‌نام OTP ایمیل، ورود رمزعبور، بازیابی رمز، پروفایل و جست‌وجوی کاربر (نیازمند تنظیم Supabase Auth و SMTP مناسب).
+- چت متنی Realtime، پاسخ، ویرایش، حذف نرم، فوروارد متنی و واکنش ایموجی.
+- مخاطبین، ذخیره پیام، سنجاق پیام، سنجاق گفتگو، آرشیو و بازگردانی.
+- آپلود فایل/عکس/ویدئو و نمایش پیش‌نمایش؛ ضبط و ارسال ویس با MediaRecorder.
+- ساخت گروه/کانال پایه، افزودن عضو توسط سازنده، استوری تصویری/ویدئویی، نظرسنجی و رأی‌گیری.
+- ارسال موقعیت به شکل لینک نقشه.
+- تنظیم پیام ناپدیدشونده (عدم نمایش بعد از زمان انقضا با RLS)، زمان‌بندی با پردازش مرورگر باز.
+- تم روشن/تاریک، چیدمان واکنش‌گرا و PWA قابل نصب.
+- اعلان مرورگر برای پیام جدید وقتی سایت باز و در پس‌زمینه است.
+- فعال‌سازی TOTP با Supabase MFA، چالش کد هنگام ورود و خروج از نشست‌های دیگر.
+- تکمیل مسیر بازیابی رمز با ثبت رمز جدید از لینک ایمیل.
+- تابع امن مدیریتی برای بن/رفع بن/تیک آبی/پریمیوم و تابع داشبورد برای آمار و گزارش‌های باز.
+
+## هنوز کامل یا عملیاتی نیست
+- تماس صوتی/تصویری WebRTC و TURN.
+- Push واقعی در زمان بسته بودن سایت یا اپ.
+- اجرای امن ربات‌ها، توکن ربات، فروشگاه و مدیریت کامل ربات.
+- اجرای زمان‌بندی‌شده سمت سرور و حذف فیزیکی خودکار پیام‌های منقضی.
+- فهرست کامل دستگاه‌ها و مدیریت نشست‌ها از پنل.
+- پنل کامل مالک برای همه ۱۳ قابلیت؛ داشبورد فعلی فقط آمار پایه، فهرست گزارش‌های باز و اقدامات پایه کاربر را دارد.
+- آمار دقیق Storage؛ در حال حاضر داشبورد از metadata فایل استفاده می‌کند.
+- سیاست «یک حساب برای هر انسان» با ایمیل‌های متعدد بدون احراز هویت بیشتر قابل تضمین نیست.
+
+## سرویس رایگان و سقف‌ها
+Supabase Free برای شروع مناسب است اما محدودیت دارد؛ از جمله ۱ گیگابایت Storage و حداکثر ۵۰ مگابایت برای هر فایل طبق پلن فعلی. پروژه‌های رایگان ممکن است پس از یک هفته عدم فعالیت pause شوند. رایگان و نامحدود بودن همیشگی تضمین نمی‌شود.
+
+
+## نسخه ۰٫۴ — امکانات افزوده‌شده
+- پنل مدیریتی چندبخشی و عملیات مدیریتی مالک/مدیر با توجه به نقش و سطح دسترسی.
+- مدیریت اعضا و مشخصات گروه/کانال؛ محدودیت ارسال پیام کانال به مدیران.
+- ثبت فهرست دستگاه‌های شناخته‌شده برنامه و خروج از نشست‌های دیگر.
+- تماس یک‌به‌یک آزمایشی WebRTC صوتی/تصویری با STUN.
+- زمان‌بندی سمت سرور با pg_cron در صورت فعال بودن افزونه.
+
+## محدودیت‌های مهم
+- تماس بدون TURN در همه شبکه‌ها تضمین‌شده نیست؛ تماس گروهی وجود ندارد.
+- دستگاه‌ها فهرست شناخته‌شده کلاینت هستند، نه inventory کامل نشست‌های Auth.
+- زمان‌بندی فقط پس از اجرای migration 004 و فعال‌شدن cron واقعی کار می‌کند.
+- پیام همگانی فعلاً اعلان درون‌برنامه‌ای ثبت می‌کند، نه Push یا ایمیل.
+- برای پنل، Edge Functionهای مدیریتی باید deploy و نقش owner امن تعریف شود.
+
+
+## افزوده‌های نسخه ۰٫۵
+- پنل اختصاصی مالک با برچسب نمایشی «پشتیبان اراد چت» و شماره 666.
+- حذف دائمی حساب کاربر توسط مالک با تأیید صریح؛ حذف حساب مالک از پنل ممنوع است.
+- تماس صوتی با رابط مستقل صوتی و کنترل میکروفون.
+- تماس تصویری موجود با کنترل‌های مشترک.
+- زمان‌سنج تماس بی‌پاسخ و تنظیم اختیاری TURN.
+- Migration امنیتی برای فیلدهای سیگنالینگ تماس.
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/INDEX_CODE_FA.md
+################################################################################
+
+# ARAD CHAT v0.5 — فهرست بسته
+
+این بسته نسخه یکپارچه‌شده کدهای موجود قبلی به‌علاوه تغییرات پنل مالک و تماس است.
+
+## ساختار
+- `arad-chat-v05/` — سورس پروژه
+  - `src/main.js` — رابط و منطق کلاینت
+  - `src/style.css` — ظاهر و واکنش‌گرایی
+  - `supabase/schema.sql` — جداول اصلی
+  - `supabase/modules_schema.sql` — جداول امکانات جانبی
+  - `supabase/admin_schema.sql` — جداول مدیریت
+  - `supabase/migrations/` — تغییرات دیتابیس، به ترتیب شماره
+  - `supabase/functions/` — توابع سمت سرور
+  - `supabase/OWNER_BOOTSTRAP.sql` — تعیین اولین مالک پس از ثبت‌نام و تأیید ایمیل
+  - `.env.example` — نمونه تنظیمات عمومی و TURN
+  - `README_FA.md` — راهنمای فارسی
+- `previous-version/arad-chat-free-v03.zip` — بسته نسخه قبلی
+
+## تغییرات نسخه ۰٫۵
+- پنل اختصاصی مالک و هویت نمایشی «پشتیبان اراد چت · 666»
+- عملیات حذف حساب فقط برای مالک با تأیید متنی
+- تماس صوتی با کنترل میکروفون و رابط صوتی
+- زمان‌سنج تماس بی‌پاسخ
+- پشتیبانی اختیاری TURN
+- Migration 005 برای محدودسازی تغییرات سیگنالینگ تماس
+
+## وضعیت بررسی
+- ساختار ZIP پس از تولید با تست CRC بررسی می‌شود.
+- `src/main.js` با `node --check` از نظر Syntax بررسی می‌شود.
+- Build کامل Vite و تست Supabase/تماس واقعی در این محیط انجام نشده؛ برای اجرا باید وابستگی‌ها نصب، پروژه Supabase تنظیم و توابع منتشر شوند.
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/README_FA.md
+################################################################################
+
+# ARAD CHAT — بسته توسعه نسخه ۰٫۵
+
+این بسته یک پایه اجرایی واقعی برای ادامه ساخت پیام‌رسان است؛ **نسخه نهاییِ همه امکانات نیست**. لطفاً آن را به‌عنوان محصول کامل یا آماده انتشار عمومی معرفی نکن.
+
+## امکاناتی که در کد فعلی کار می‌کنند
+- ثبت‌نام با ارسال OTP ایمیل از Supabase و تأیید کد در سرور Supabase Auth
+- تعیین نام، یوزرنیم یکتا و رمز پس از تأیید ایمیل
+- ورود با ایمیل و رمز عبور
+- درخواست بازیابی رمز با ایمیل و ثبت رمز جدید از لینک بازیابی
+- یک حساب برای هر ایمیل (قید یکتایی ایمیل در Supabase Auth)
+- استفاده از یک حساب روی چند دستگاه (sessionهای مستقل)
+- پروفایل پایه، جست‌وجوی کاربران و گفت‌وگوی خصوصی متنی زنده با Realtime
+- تابع Edge نمونه برای عملیات امن مالک/مدیر: بن موقت/دائمی، رفع بن، اعطا/لغو تیک و پریمیوم با ثبت لاگ
+
+## امکاناتی که به سرویس یا توسعه مستقل نیاز دارند
+اعلان Push در زمان بسته بودن سایت، اجرای امن ربات‌ها، فروشگاه اجرایی ربات، پاک‌سازی فیزیکی خودکار پیام‌های منقضی. تماس P2P و زمان‌بندی سمت سرور در نسخه ۰٫۴ به‌صورت اولیه اضافه شده‌اند و نیازمند راه‌اندازی و تست هستند.
+
+## راه‌اندازی
+1. Node.js نسخه LTS را نصب کن.
+2. در Supabase یک پروژه بساز.
+3. از SQL Editor به‌ترتیب اجرا کن: `supabase/schema.sql`، `supabase/modules_schema.sql`، `supabase/admin_schema.sql`، `supabase/migrations/001_signup_security.sql`، `supabase/migrations/002_free_features.sql` و `supabase/migrations/003_free_fixes.sql` سپس `supabase/migrations/004_devices_calls_groups_scheduler.sql` و در آخر `supabase/migrations/005_call_signaling_hardening.sql`.
+4. در Authentication > Providers، ورود Email را فعال کن و Email OTP را پیکربندی کن. برای تحویل واقعی ایمیل در محیط عمومی، SMTP معتبر خودت را تنظیم کن؛ سهمیه رایگان محدود است.
+5. در Authentication > URL Configuration، آدرس سایت و Redirect URL را تنظیم کن.
+6. `.env.example` را به `.env` تغییر نام بده و URL پروژه و کلید عمومی (anon/publishable) را وارد کن. کلید service_role را هرگز در فایل فرانت‌اند نگذار.
+7. اجرا: `npm install` سپس `npm run dev`.
+
+## فعال‌کردن توابع مدیریتی
+توابع `admin-action`، `admin-dashboard` و `admin-console` را با Supabase CLI منتشر کن: `supabase functions deploy admin-action`، `supabase functions deploy admin-dashboard` و `supabase functions deploy admin-console`. تابع جایگزین زمان‌بندی `scheduled-dispatch` فقط وقتی pg_cron در دسترس نیست لازم می‌شود. مقادیر `SUPABASE_URL`، `SUPABASE_ANON_KEY` و `SUPABASE_SERVICE_ROLE_KEY` را فقط در Secrets سمت Supabase Functions قرار بده؛ کلید service_role هرگز نباید وارد `.env` فرانت‌اند شود. ابتدا حساب مالک را در Auth بساز، ایمیلش را تأیید کن، سپس فایل `supabase/OWNER_BOOTSTRAP.sql` را باز کن، ایمیل تأییدشده مالک از قبل در فایل روی arezopourahmad902@gmail.com تنظیم شده است؛ پس از ساخت و تأیید همین حساب، SQL را در SQL Editor اجرا کن. هیچ رمز ثابت یا شناسه مالک در کد عمومی قرار نده.
+
+## قابلیت‌های رایگان اضافه‌شده در این بسته
+- رابط سه‌ستونه واکنش‌گرا با تم روشن/تاریک و نسخه قابل نصب PWA (پوسته برنامه هنگام آفلاین باز می‌شود؛ ارسال پیام آفلاین نیست).
+- تب آرشیو و بازگردانی گفتگو؛ مرتب‌سازی گفتگوهای سنجاق‌شده.
+- پیش‌نمایش عکس/ویدئو/صوت و ضبط ویس از میکروفون مرورگر.
+- نمایش متن پیام پاسخ‌داده‌شده، حذف نرم پیام، حذف از Saved Messages و ارسال موقعیت با لینک نقشه.
+- اعلان مرورگر هنگام دریافت پیام وقتی سایت باز و در پس‌زمینه است؛ اعلان Push در زمان بسته بودن سایت پیاده‌سازی نشده.
+- فعال‌سازی/غیرفعال‌سازی TOTP با Supabase MFA و چالش کد هنگام ورود؛ خروج از نشست‌های دیگر با قابلیت Auth.
+- RPC امن برای سنجاق/آرشیو تا کاربر نتواند با تغییر مستقیم رکورد، نقش عضویت خودش را ارتقا دهد.
+- داشبورد پایه آمار و صندوق گزارش برای مالک/مدیر از طریق Edge Function.
+
+## قابلیت‌های نسخه ۰٫۴
+- پنل مدیریتی چندبخشی: کاربران/مدیران، بن و رفع بن، تیک و پریمیوم، گروه/کانال، فهرست ربات‌ها، گزارش‌ها، پیام همگانی درون‌برنامه‌ای، کد دعوت، آمار، سوابق و تنظیمات عمومی. عملیات مدیریتی از Edge Function `admin-console` عبور می‌کند و نقش مالک برای تغییرات حساس لازم است.
+- مدیریت اعضای گروه/کانال از طریق RPC امن: افزودن، حذف، ارتقای مدیر، عزل مدیر و تغییر عنوان/توضیحات. ارسال پیام در کانال به مالک/مدیر محدود شده است.
+- فهرست دستگاه‌های شناخته‌شده برنامه با زمان آخرین مشاهده و شناسه محلی؛ این فهرست گزارش دستگاه‌های استفاده‌کننده از برنامه است، نه فهرست کامل refresh-tokenهای داخلی Supabase Auth. برای ابطال نشست‌ها از قابلیت signOut سایر نشست‌ها استفاده می‌شود.
+- تماس یک‌به‌یک آزمایشی صوتی/تصویری با WebRTC و سیگنال‌دهی Realtime. از STUN عمومی Google استفاده می‌کند؛ در بعضی شبکه‌ها بدون TURN رایگان/اختصاصی اتصال برقرار نمی‌شود و کیفیت/امنیت عملیاتی باید پیش از انتشار عمومی تست شود. تماس گروهی پیاده‌سازی نشده است.
+- زمان‌بندی سمت سرور: migration 004 تابع `dispatch_scheduled_messages()` را می‌سازد و در صورت فعال بودن pg_cron تلاش می‌کند هر دقیقه آن را اجرا کند. پس از اجرای migration، در SQL Editor بررسی کن job با نام `arad-chat-scheduled-dispatch` در `cron.job` وجود دارد. اگر pg_cron در پلن/پروژه فعال نبود، باید زمان‌بندی Supabase Cron را دستی به تابع/Edge Function متصل کنی؛ در غیر این صورت پیام‌ها خودکار ارسال نمی‌شوند.
+- PWA فقط پوسته را cache می‌کند؛ API و پیام‌ها عمداً cache نمی‌شوند.
+- آمار فایل داشبورد بر اساس جدول metadata است و تا زمان ثبت metadata در آپلودها، حجم واقعی Storage را نشان نمی‌دهد.
+
+## محدودیت‌های باقی‌مانده
+- تماس صوتی/تصویری نسخه آزمایشی P2P است؛ بدون TURN ممکن است پشت بعضی NATها/شبکه‌ها شکست بخورد. تماس گروهی وجود ندارد.
+- فهرست دستگاه‌ها نشان‌دهنده مرورگرهایی است که این نسخه ثبت کرده؛ Supabase Auth نشست‌های فعال کامل را از طریق API کلاینت در اختیار این رابط نمی‌گذارد.
+- اعلان Push در زمان بسته بودن سایت، اجرای امن ربات، فروشگاه اجرایی ربات، پاک‌سازی فیزیکی خودکار پیام منقضی و broadcast ایمیل/Push هنوز پیاده‌سازی نشده‌اند. پیام همگانی فعلی فقط اعلان داخل دیتابیس ایجاد می‌کند.
+- پنل مدیریت نیازمند deploy توابع Edge و تعریف امن اولین مالک است. هیچ مالک پیش‌فرضی در کد وجود ندارد.
+
+## نکات مهم
+- Supabase Auth ایمیل را یکتا نگه می‌دارد؛ اما تشخیص اینکه دو ایمیل متعلق به یک انسان‌اند بدون احراز هویت اضافه ممکن نیست.
+- رایگان بودن به سهمیه سرویس‌ها وابسته است و نامحدود/همیشگی تضمین نمی‌شود.
+- قبل از انتشار عمومی باید سیاست‌های RLS، عضویت گفتگوها، آپلود فایل، محدودیت نرخ OTP و پیام‌ها، ضداسپم و عملیات مدیریتی توسط توسعه‌دهنده بازبینی شوند.
+
+
+## راه‌اندازی تماس و زمان‌بندی
+- تماس: HTTPS لازم است (localhost برای توسعه مجاز است). در صورت شکست تماس بین شبکه‌ها، TURN server لازم است؛ STUN به‌تنهایی تضمین اتصال نمی‌دهد.
+- زمان‌بندی: پس از migration 004، وضعیت pg_cron را با `select * from cron.job where jobname='arad-chat-scheduled-dispatch';` بررسی کن. اجرای تابع باید با مالک دیتابیس انجام شود و تابع برای کاربران عادی قابل فراخوانی نیست.
+- دستگاه‌ها: رکورد هر مرورگر با کلید تصادفی محلی ثبت می‌شود؛ پاک‌کردن داده‌های مرورگر باعث ثبت دستگاه جدید خواهد شد.
+- پنل مالک: UUID حساب مالک تأییدشده را از مسیر امن در `staff_roles` با role=`owner` ثبت کن. هیچ‌وقت service_role را در `.env` فرانت‌اند قرار نده.
+
+### جایگزین زمان‌بندی در صورت نبود pg_cron
+تابع `scheduled-dispatch` را با `supabase functions deploy scheduled-dispatch --no-verify-jwt` منتشر کن و Secret با نام `SCHEDULER_SECRET` در Edge Function تنظیم کن. سپس در سرویس زمان‌بندی مورداعتماد خودت (یا Supabase Cron با HTTP request) هر دقیقه به آدرس `/functions/v1/scheduled-dispatch` درخواست POST بفرست و هدر `x-scheduler-secret` را با همان Secret قرار بده. این Secret را در مرورگر یا فایل `.env` قرار نده.
+
+
+## نسخه ۰٫۵ — تکمیل پنل مالک و تماس
+
+### موارد اضافه‌شده
+- بخش «پنل مالک» در پنل مدیریت با شناسه نمایشی 666 و عنوان «پشتیبان اراد چت».
+- نمایش هویت حساب مالک واردشده و وضعیت نقش مالک.
+- عملیات حذف دائمی کاربر فقط برای مالک، با تأیید دو مرحله‌ای و جلوگیری از حذف حساب خود مالک.
+- رابط تماس صوتی با عنصر صوتی مستقل، بی‌صدا/فعال‌کردن میکروفون و پایان تماس.
+- زمان‌سنج تماس بی‌پاسخ و وضعیت تماس ازدست‌رفته.
+- پشتیبانی اختیاری از تنظیم TURN از طریق متغیرهای محیطی.
+- Migration شماره 005 برای محدودکردن تغییرات سیگنالینگ تماس به طرفین مجاز.
+- فایل `supabase/OWNER_BOOTSTRAP.sql` برای تعیین امن اولین مالک از طریق SQL Editor.
+
+### راه‌اندازی پنل مالک
+1. حساب مالک را با ایمیل واقعی در برنامه بساز و ایمیل را تأیید کن.
+2. در Supabase به SQL Editor برو.
+3. فایل `supabase/OWNER_BOOTSTRAP.sql` را باز کن، ایمیل خودت را جایگزین مقدار نمونه کن و اجرا کن.
+4. Edge Functionهای `admin-console` و `admin-action` را منتشر کن و Secretهای سمت سرور Supabase را تنظیم کن.
+5. با همان حساب مالک دوباره وارد برنامه شو.
+
+### راه‌اندازی تماس
+1. Migrationهای 001 تا 005 را به ترتیب اجرا کن.
+2. Realtime را برای جدول‌های `call_sessions` و `call_ice_candidates` فعال نگه دار (Migration 004 تلاش می‌کند آن‌ها را به publication اضافه کند).
+3. برنامه باید روی HTTPS یا localhost اجرا شود تا دسترسی میکروفون/دوربین مجاز باشد.
+4. برای شبکه‌هایی که STUN کافی نیست، یک TURN معتبر تنظیم کن و مقادیر `VITE_TURN_URL`، `VITE_TURN_USERNAME` و `VITE_TURN_CREDENTIAL` را در محیط Build قرار بده.
+
+### محدودیت‌های تست
+این نسخه از نظر سلامت فایل و بررسی نحوی JavaScript بررسی می‌شود؛ اما بدون پروژه Supabase واقعی، تنظیم ایمیل، انتشار Edge Functionها، TURN و آزمایش با دو حساب/دو دستگاه، عملکرد انتهابه‌انتها قابل تأیید نیست. این نسخه را آماده انتشار عمومی یا دارای تماس تضمین‌شده تلقی نکن.
+
+
+## تغییرات سفارشی پنل مالک
+- ایمیل تعیین‌شده برای bootstrap مالک: `arezopourahmad902@gmail.com`.
+- مالک پس از ثبت‌نام و تأیید ایمیل، با اجرای `supabase/OWNER_BOOTSTRAP.sql` نقش `owner` می‌گیرد.
+- رمز عبور مالک همان رمزی است که خودش در Supabase Auth برای حسابش انتخاب می‌کند؛ رمز در سورس ذخیره نشده است.
+- دکمه «بن کاربر» در نتایج جست‌وجوی پروفایل فقط برای حساب دارای نقش `owner` نمایش داده می‌شود.
+- بن/رفع بن در Edge Function نیز فقط برای نقش `owner` مجاز است؛ رمز مشترک داخل برنامه قرار داده نشده، چون هر کاربری که آن رمز را بداند می‌توانست همه را بن کند.
+- کاربران عادی همچنان با ایمیل خود و رمز انتخابی خودشان ثبت‌نام و وارد می‌شوند.
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/SECURITY_STATUS_FA.md
+################################################################################
+
+# وضعیت امنیت و استقرار
+
+- کلید عمومی Supabase در فرانت‌اند مجاز است؛ `service_role` فقط باید Secret در Edge Functions باشد.
+- عملیات مالک از Edge Function با بررسی JWT و نقش `staff_roles` انجام می‌شود.
+- مهاجرت 003 سیاست UPDATE مستقیم عضویت را حذف و RPC محدودشده برای آرشیو/سنجاق گفتگو اضافه می‌کند.
+- قبل از انتشار عمومی، RLS تمام جداول باید بازبینی شود؛ به‌ویژه افزودن عضو، حذف پیام، آپلود Storage، گزارش‌ها و مدیریت نقش‌ها.
+- ثبت ایمیل به Supabase Auth متکی است. برای ارسال کد واقعی باید Email OTP template و SMTP تحویل‌دهنده تنظیم شوند.
+- فایل PWA فقط پوسته ثابت را cache می‌کند و اطلاعات خصوصی/پیام‌ها را cache نمی‌کند.
+- ضبط ویس نیازمند HTTPS یا localhost و اجازه میکروفون مرورگر است.
+- اعلان مرورگر فقط در مرورگر باز قابل اتکاست؛ برای اعلان در حالت بسته باید Web Push و VAPID راه‌اندازی شود.
+- هیچ تضمینی برای تشخیص یک انسان با چند ایمیل وجود ندارد.
+
+- جریان ورود TOTP در رابط کاربری اضافه شده، اما برای الزام امنیتی کامل MFA باید RLS حساس به AAL2 به‌صورت دقیق طراحی و آزمایش شود.
+
+
+## افزوده‌های نسخه ۰٫۴ و ملاحظات
+- Edge Function جدید `admin-console` برای مدیریت نقش‌ها، کاربران، گروه‌ها/کانال‌ها، فهرست ربات/درخواست فروشگاه، گزارش‌ها، broadcast درون‌برنامه‌ای، دعوت‌نامه‌ها، آمار، سوابق و تنظیمات. عملیات حساس مالک‌محور است.
+- Migration 004 شامل inventory دستگاه‌های شناخته‌شده، جدول سیگنال تماس WebRTC، RPC مدیریت گروه/کانال و job زمان‌بندی PostgreSQL است.
+- تماس از STUN عمومی استفاده می‌کند و TURN ندارد؛ بنابراین اتصال بین برخی شبکه‌ها ممکن نیست. قبل از انتشار عمومی، TURN و سیاست‌های call signaling را با تست نفوذ بررسی کن.
+- فهرست دستگاه‌ها، نشست‌های واقعی Auth را به‌طور کامل استخراج نمی‌کند؛ حذف رکورد دستگاه فقط فهرست داخلی برنامه را پاک می‌کند. برای خروج نشست‌ها از `signOut({scope:'others'})` استفاده می‌شود.
+- زمان‌بندی سمت سرور تنها وقتی فعال است که pg_cron واقعاً نصب شده و job در `cron.job` دیده شود. در صورت نبود pg_cron، این قابلیت تا پیکربندی جایگزین فعال نیست.
+- هنوز build نهایی و تست انتهابه‌انتها با پروژه Supabase واقعی اجرا نشده است.
+
+
+## بازبینی نسخه ۰٫۵
+- تعیین مالک از مسیر SQL دستی در `supabase/OWNER_BOOTSTRAP.sql` انجام می‌شود؛ هیچ رمز یا service-role key در فرانت‌اند قرار نمی‌گیرد.
+- عملیات حذف کاربر فقط در Edge Function و با نقش owner انجام می‌شود و حذف حساب جاری/مالک مسدود است.
+- Migration 005 تغییر فیلدهای ثابت تماس و ثبت پاسخ توسط callee را محدود می‌کند.
+- تنظیم TURN باید از Secret/متغیر محیطی Build مناسب انجام شود؛ اعتبارنامه TURN را در مخزن عمومی قرار ندهید.
+- هنوز تست نفوذ، بازبینی کامل RLS، تست چندکاربره و تست عملی تماس روی شبکه‌های مختلف انجام نشده است.
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/icon.svg
+################################################################################
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#17212b"/><path d="M256 72 430 170v172L256 440 82 342V170z" fill="none" stroke="#55a9ec" stroke-width="28"/><path d="M170 318 256 146l86 172M205 248h102" fill="none" stroke="#e8edf2" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/></svg>
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/index.html
+################################################################################
+
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#17212b"><meta name="description" content="ARAD CHAT پیام‌رسان فارسی"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><title>ARAD CHAT</title></head><body><div id="app"></div><script type="module" src="/src/main.js"></script></body></html>
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/manifest.webmanifest
+################################################################################
+
+{
+  "name": "ARAD CHAT",
+  "short_name": "ARAD CHAT",
+  "description": "پیام‌رسان فارسی ARAD CHAT",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0e1621",
+  "theme_color": "#17212b",
+  "icons": [{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/package.json
+################################################################################
+
+{
+  "name": "arad-chat",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1"
+  },
+  "devDependencies": {
+    "vite": "^6.1.0"
+  }
+}
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/src/main.js
+################################################################################
+
+import { createClient } from '@supabase/supabase-js';
+import './style.css';
+
+const url=import.meta.env.VITE_SUPABASE_URL, anon=import.meta.env.VITE_SUPABASE_ANON_KEY;
+const configured=!!(url&&anon&&!url.includes('YOUR_')&&!anon.includes('YOUR_'));
+const sb=configured?createClient(url,anon,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}}):null;
+const app=document.querySelector('#app');
+let me=null, profile=null, ownerMode=false, chatId=null, otherId=null, channel=null, replyId=null, editingId=null, activeTab='chats', contacts=[], chats=[], pendingMfa=null;
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const val=id=>$('#'+id)?.value?.trim()||'';
+function notice(t){const n=$('#notice')||$('#status');if(n)n.textContent=t;else alert(t)}
+function auth(mode='login',msg=''){app.innerHTML=`<header class="top"><b>◈ ARAD CHAT</b><span>پیام‌رسان فارسی</span></header><main class="auth card"><h1>ARAD CHAT</h1><p class="muted">${mode==='signup'?'ساخت حساب':mode==='verify'?'تأیید ایمیل و تکمیل حساب':mode==='reset'||mode==='reset-confirm'?'بازیابی رمز':mode==='mfa'?'تأیید دومرحله‌ای':'ورود به حساب'}</p>
+${mode==='signup'?'<label>ایمیل</label><input id="email" type="email"><button id="sendcode">ارسال کد تأیید</button>':''}
+${mode==='verify'?'<label>ایمیل</label><input id="email" type="email"><label>کد ایمیل</label><input id="otp" inputmode="numeric"><label>نام نمایشی</label><input id="display"><label>یوزرنیم انگلیسی</label><input id="username"><label>رمز عبور (حداقل ۸ نویسه)</label><input id="password" type="password"><button id="verify">تأیید و ساخت حساب</button><button id="resend" class="secondary">ارسال مجدد کد</button>':''}
+${mode==='login'?'<label>ایمیل</label><input id="email" type="email" autocomplete="username"><label>رمز عبور</label><input id="password" type="password" autocomplete="current-password"><button id="login">ورود</button><button id="ownerlogin" class="secondary">🛡️ ورود مالک</button><button id="signup" class="secondary">ساخت حساب</button><button id="forgot" class="ghost">فراموشی رمز</button>':''}
+${mode==='reset'?'<label>ایمیل حساب</label><input id="email" type="email"><button id="sendreset">ارسال لینک بازیابی</button><button id="back" class="secondary">بازگشت</button>':''}
+${mode==='reset-confirm'?'<label>رمز عبور جدید</label><input id="newpassword" type="password"><button id="savepassword">ثبت رمز جدید</button>':''}
+${mode==='mfa'?'<label>کد برنامه احراز هویت</label><input id="mfacode" inputmode="numeric" autocomplete="one-time-code"><button id="verify-mfa">تأیید کد</button>':''}
+<p id="status" class="status">${esc(msg)}</p><p class="tiny">ایمیل‌ها از طریق Supabase Auth تأیید می‌شوند. استفاده از حساب در چند دستگاه ممکن است.</p></main>`;
+if(mode==='signup')$('#sendcode').onclick=async()=>{const email=val('email').toLowerCase();if(!email.includes('@'))return notice('ایمیل معتبر وارد کن.');const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});if(error)return notice(error.message);localStorage.setItem('arad_email',email);auth('verify','کد به ایمیل ارسال شد.');$('#email').value=email;};
+if(mode==='verify'){ $('#email').value=localStorage.getItem('arad_email')||'';$('#verify').onclick=async()=>{const email=val('email').toLowerCase(),username=val('username').toLowerCase().replace(/^@/,'').replace(/[^a-z0-9_]/g,''),password=val('password');if(!val('otp')||!val('display')||username.length<3||password.length<8)return notice('اطلاعات را کامل وارد کن.');let r=await sb.auth.verifyOtp({email,token:val('otp'),type:'email'});if(r.error)return notice(r.error.message);r=await sb.auth.updateUser({password});if(r.error)return notice(r.error.message);r=await sb.from('profiles').insert({id:r.data.user.id,username,display_name:val('display')});if(r.error){await sb.auth.signOut();return notice('ساخت پروفایل ناموفق؛ یوزرنیم ممکن است تکراری باشد: '+r.error.message);}localStorage.removeItem('arad_email');await boot();};$('#resend').onclick=async()=>{const {error}=await sb.auth.signInWithOtp({email:val('email'),options:{shouldCreateUser:true}});notice(error?.message||'کد دوباره ارسال شد.');};}
+if(mode==='login'){
+ const loginUser=async(ownerOnly=false)=>{
+  const email=val('email').toLowerCase(),password=val('password');
+  if(!email||!password)return notice('ایمیل و رمز عبور را وارد کن.');
+  const {error}=await sb.auth.signInWithPassword({email,password});
+  if(error)return notice(error.message);
+  if(ownerOnly){
+   const {data:{user},error:userError}=await sb.auth.getUser();
+   if(userError||!user){await sb.auth.signOut();return auth('login',userError?.message||'حساب کاربری پیدا نشد.');}
+   const {data:role,error:roleError}=await sb.from('staff_roles').select('role').eq('user_id',user.id).maybeSingle();
+   if(roleError||role?.role!=='owner'){
+    await sb.auth.signOut();
+    return auth('login',roleError?'بررسی نقش مالک ناموفق بود: '+roleError.message:'این حساب دسترسی مالک ندارد.');
+   }
+  }
+  await continueAfterLogin();
+ };
+ $('#login').onclick=()=>loginUser(false);
+ $('#ownerlogin').onclick=()=>loginUser(true);
+ $('#signup').onclick=()=>auth('signup');
+ $('#forgot').onclick=()=>auth('reset');
+}
+if(mode==='reset'){$('#back').onclick=()=>auth();$('#sendreset').onclick=async()=>{const {error}=await sb.auth.resetPasswordForEmail(val('email'),{redirectTo:location.origin});notice(error?.message||'اگر حساب تأییدشده‌ای با این ایمیل باشد، لینک ارسال می‌شود.');};}if(mode==='reset-confirm')$('#savepassword').onclick=async()=>{const password=val('newpassword');if(password.length<8)return notice('رمز باید حداقل ۸ نویسه باشد.');const {error}=await sb.auth.updateUser({password});if(error)return notice(error.message);await sb.auth.signOut();auth('login','رمز عبور با موفقیت تغییر کرد.');};if(mode==='mfa'){$('#verify-mfa').onclick=async()=>{if(!pendingMfa)return auth();const {error}=await sb.auth.mfa.verify({factorId:pendingMfa.factorId,challengeId:pendingMfa.challengeId,code:val('mfacode')});if(error)return notice(error.message);pendingMfa=null;await boot();};}}
+function layout(){app.innerHTML=`<header class="top"><b>◈ ARAD CHAT</b><div class="topright"><span>${ownerMode?'🛡️ پشتیبان اراد چت · 666':esc(profile?.display_name||'')}</span><button id="theme" class="mini">☼</button><button id="notifications" class="mini" title="فعال‌سازی اعلان">🔔</button><button id="logout" class="mini">خروج</button></div></header><main class="three">
+<aside class="rail"><button data-tab="chats" class="${activeTab==='chats'?'chosen':''}">گفتگوها</button><button data-tab="contacts" class="${activeTab==='contacts'?'chosen':''}">مخاطبین</button><button data-tab="stories" class="${activeTab==='stories'?'chosen':''}">استوری</button><button data-tab="saved" class="${activeTab==='saved'?'chosen':''}">ذخیره‌شده</button><button data-tab="archived" class="${activeTab==='archived'?'chosen':''}">آرشیو</button><button data-tab="bots" class="${activeTab==='bots'?'chosen':''}">ربات‌ها</button><button data-tab="admin" class="${activeTab==='admin'?'chosen':''}">مدیریت</button></aside>
+<aside class="listpane"><div class="panehead"><b id="listtitle">گفتگوها</b><button id="newgroup" class="mini">＋ گروه</button></div><div class="searchrow"><input id="search" placeholder="جست‌وجوی یوزرنیم"><button id="find" class="mini">جست‌وجو</button></div><div id="results"></div><div id="items" class="items"></div><div class="profilefoot"><button id="editprofile" class="secondary">پروفایل</button><button id="settings" class="secondary">تنظیمات</button></div></aside>
+<section class="conversation"><div id="chathead" class="chathead">یک گفتگو انتخاب کن</div><div id="notice" class="notice"></div><div id="messages" class="messages"><div class="empty">از مخاطبین یک نفر را انتخاب کن یا گروه بساز.</div></div><div id="replybar" class="replybar"></div><form id="composer" class="composer"><label class="attach" title="ارسال فایل">＋<input id="file" type="file" accept="image/*,video/mp4,video/webm,audio/webm,audio/ogg,audio/mpeg,audio/mp4,application/pdf,text/plain,.zip" hidden></label><button type="button" id="location" class="mini" title="ارسال موقعیت">⌖</button><button type="button" id="record" class="mini" title="ضبط ویس">🎙</button><input id="message" placeholder="پیام بنویس…" autocomplete="off"><button>ارسال</button></form></section></main>`;
+$$('[data-tab]').forEach(b=>b.onclick=()=>{activeTab=b.dataset.tab;layout();loadTab();});$('#logout').onclick=async()=>{if(channel)sb.removeChannel(channel);await sb.auth.signOut();me=null;auth();};$('#theme').onclick=toggleTheme;$('#notifications').onclick=enableNotifications;$('#find').onclick=searchPeople;$('#search').onkeydown=e=>{if(e.key==='Enter')searchPeople();};$('#composer').onsubmit=send;$('#file').onchange=uploadFile;$('#location').onclick=shareLocation;$('#record').onclick=recordVoice;$('#newgroup').onclick=createGroup;$('#editprofile').onclick=editProfile;$('#settings').onclick=settings;loadTab();}
+function $$(s){return [...document.querySelectorAll(s)]}
+async function loadTab(){const title={chats:'گفتگوها',contacts:'مخاطبین',stories:'استوری‌ها',saved:'پیام‌های ذخیره‌شده',archived:'آرشیو',bots:'ربات‌ها',admin:'پنل مدیریت'}[activeTab];$('#listtitle').textContent=title;$('#items').innerHTML='';$('#results').innerHTML='';if(activeTab==='chats')return loadChats();if(activeTab==='contacts')return loadContacts();if(activeTab==='stories')return loadStories();if(activeTab==='saved')return loadSaved();if(activeTab==='archived')return loadArchived();if(activeTab==='bots')return loadBots();if(activeTab==='admin')return loadAdmin();}
+async function searchPeople(){let q=val('search').replace(/^@/,'');if(!q)return;const {data,error}=await sb.from('profiles').select('id,username,display_name').ilike('username',`%${q}%`).neq('id',me.id).limit(20);$('#results').innerHTML=error?esc(error.message):(data||[]).map(p=>`<div class="person"><div><b>${esc(p.display_name)}</b><small>@${esc(p.username)}</small></div><button class="mini" data-add="${p.id}">افزودن</button><button class="mini" data-chat="${p.id}">چت</button>${ownerMode?`<button class="mini danger" data-profile-ban="${p.id}">بن کاربر</button>`:''}</div>`).join('')||'<p class="muted">کاربری پیدا نشد.</p>';$$('[data-add]').forEach(b=>b.onclick=()=>addContact(b.dataset.add));$$('[data-chat]').forEach(b=>b.onclick=()=>openDirect(b.dataset.chat));$$('[data-profile-ban]').forEach(b=>b.onclick=async()=>{const choice=prompt('نوع بن را انتخاب کن: 1) موقت 2) دائمی 3) رفع بن','1');if(!['1','2','3'].includes(choice||''))return;const action=choice==='1'?'ban_temp':choice==='2'?'ban_permanent':'unban';const days=action==='ban_temp'?Number(prompt('مدت بن به روز (۱، ۳، ۱۰، ۱۵، ۳۰، ۹۰ یا ۱۰۰)','1')):null;if(action==='ban_temp'&&![1,3,10,15,30,90,100].includes(days))return notice('مدت بن نامعتبر است.');const reason=prompt('دلیل اقدام','نقض قوانین آراد چت')||'';try{const {data:result,error:invokeError}=await sb.functions.invoke('admin-action',{body:{action,target_user_id:b.dataset.profileBan,days,reason}});if(invokeError)throw invokeError;if(result?.error)throw new Error(result.error);notice(action==='unban'?'بن کاربر برداشته شد.':'کاربر بن شد.');}catch(e){notice('عملیات ناموفق: '+e.message);}});}
+async function addContact(id){const {error}=await sb.from('contacts').upsert({owner_id:me.id,contact_id:id});notice(error?.message||'به مخاطبین اضافه شد.');if(activeTab==='contacts')loadContacts();}
+async function loadContacts(){const {data,error}=await sb.from('contacts').select('contact_id').eq('owner_id',me.id);if(error){$('#items').textContent=error.message;return;}const ids=(data||[]).map(x=>x.contact_id);const {data:people}=ids.length?await sb.from('profiles').select('id,username,display_name').in('id',ids):{data:[]};$('#items').innerHTML=(people||[]).map(p=>`<div class="person"><div><b>${esc(p.display_name)}</b><small>@${esc(p.username)}</small></div><button class="mini" data-chat="${p.id}">چت</button><button class="mini danger" data-remove="${p.id}">حذف</button></div>`).join('')||'<p class="muted">مخاطبی نداری. جست‌وجو کن.</p>';$$('[data-chat]').forEach(b=>b.onclick=()=>openDirect(b.dataset.chat));$$('[data-remove]').forEach(b=>b.onclick=async()=>{await sb.from('contacts').delete().eq('owner_id',me.id).eq('contact_id',b.dataset.remove);loadContacts();});}
+async function loadChats(){const {data:mem}=await sb.from('conversation_members').select('conversation_id,is_archived,is_pinned,conversations(id,kind,title,created_at)').eq('user_id',me.id).eq('is_archived',false);chats=(mem||[]).sort((a,b)=>Number(b.is_pinned)-Number(a.is_pinned));$('#items').innerHTML=chats.map(x=>`<button class="chatitem" data-open="${x.conversation_id}"><b>${esc(x.conversations?.title|| (x.conversations?.kind==='direct'?'گفتگوی خصوصی':'گروه'))}</b><small>${x.conversations?.kind==='channel'?'کانال':x.conversations?.kind==='group'?'گروه':'گفتگو'}</small></button>`).join('')||'<p class="muted">هنوز گفتگویی نداری. از جست‌وجو شروع کن.</p>';$$('[data-open]').forEach(b=>b.onclick=()=>openConversation(b.dataset.open));}
+async function loadArchived(){const {data,error}=await sb.from('conversation_members').select('conversation_id,is_pinned,conversations(id,kind,title)').eq('user_id',me.id).eq('is_archived',true);if(error){$('#items').textContent=error.message;return;}const rows=(data||[]).sort((a,b)=>Number(b.is_pinned)-Number(a.is_pinned));$('#items').innerHTML=rows.map(x=>`<div class="person"><div><b>${esc(x.conversations?.title||'گفتگو')}</b><small>آرشیوشده</small></div><button class="mini" data-open="${x.conversation_id}">بازکردن</button><button class="mini secondary" data-unarchive="${x.conversation_id}">بازگردانی</button></div>`).join('')||'<p class="muted">گفتگوی آرشیوشده‌ای نداری.</p>';$$('[data-open]').forEach(b=>b.onclick=()=>openConversation(b.dataset.open));$$('[data-unarchive]').forEach(b=>b.onclick=async()=>{const {error}=await sb.rpc('set_conversation_preference',{p_conversation_id:b.dataset.unarchive,p_field:'is_archived',p_value:false});notice(error?.message||'گفتگو از آرشیو خارج شد.');loadArchived();});}
+async function openDirect(id){let {data:rows}=await sb.from('conversation_members').select('conversation_id').eq('user_id',me.id);let found=null;for(const r of rows||[]){const {data:c}=await sb.from('conversations').select('kind').eq('id',r.conversation_id).maybeSingle();if(c?.kind!=='direct')continue;const {data:m}=await sb.from('conversation_members').select('user_id').eq('conversation_id',r.conversation_id);if(m?.length===2&&m.some(x=>x.user_id===id)){found=r.conversation_id;break;}}if(!found){const {data:c,error}=await sb.from('conversations').insert({kind:'direct',created_by:me.id}).select().single();if(error)return notice(error.message);found=c.id;const {error:e}=await sb.from('conversation_members').insert([{conversation_id:found,user_id:me.id},{conversation_id:found,user_id:id}]);if(e)return notice(e.message);}await openConversation(found);}
+async function openConversation(id){chatId=id;const {data:c}=await sb.from('conversations').select('*').eq('id',id).single();const {data:members}=await sb.from('conversation_members').select('user_id').eq('conversation_id',id);const peerIds=(members||[]).map(x=>x.user_id).filter(x=>x!==me.id);const {data:peerProfiles}=peerIds.length?await sb.from('profiles').select('display_name').in('id',peerIds):{data:[]};$('#chathead').innerHTML=`<b>${esc(c?.title||peerProfiles?.map(x=>x.display_name).join(', ')||'گفتگو')}</b><div class="headtools"><button class="mini" id="pinchat">سنجاق</button><button class="mini" id="archive">آرشیو</button><button class="mini" id="poll">نظرسنجی</button><button class="mini" id="schedule">زمان‌بندی</button><button class="mini" id="expire">ناپدیدشونده</button><button class="mini" id="members">مدیریت اعضا</button><button class="mini" id="audioCall">تماس صوتی</button><button class="mini" id="videoCall">تماس تصویری</button><button class="mini" id="report">گزارش</button></div>`;$('#pinchat').onclick=()=>setChatFlag('is_pinned',true);$('#archive').onclick=()=>setChatFlag('is_archived',true);$('#poll').onclick=createPoll;$('#schedule').onclick=scheduleMessage;$('#expire').onclick=setDisappearing;$('#members').onclick=manageGroup;$('#audioCall').onclick=()=>startCall('audio');$('#videoCall').onclick=()=>startCall('video');$('#report').onclick=reportChat;await loadMessages();if(channel)sb.removeChannel(channel);channel=sb.channel('msgs-'+id).on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:`conversation_id=eq.${id}`},payload=>{loadMessages();const m=payload.new;if(m?.sender_id!==me.id&&document.hidden&&'Notification'in window&&Notification.permission==='granted')new Notification('پیام جدید در ARAD CHAT',{body:String(m.body||'پیام جدید').slice(0,120)});}).subscribe();}
+async function setChatFlag(field,value){const {data:member}=await sb.from('conversation_members').select('is_pinned,is_archived').eq('conversation_id',chatId).eq('user_id',me.id).single();const next=field==='is_pinned'?!member.is_pinned:!member.is_archived;const {error}=await sb.rpc('set_conversation_preference',{p_conversation_id:chatId,p_field:field,p_value:next});notice(error?.message||(next?'ذخیره شد.':'لغو شد.'));if(activeTab==='archived')loadArchived();else loadChats();}
+async function loadMessages(){if(!chatId)return;const {data,error}=await sb.from('messages').select('*,message_reactions(emoji,user_id)').eq('conversation_id',chatId).order('created_at');if(error)return notice(error.message);const replyIds=[...new Set((data||[]).map(m=>m.reply_to).filter(Boolean))];const {data:replyRows}=replyIds.length?await sb.from('messages').select('id,body').in('id',replyIds):{data:[]};const replyMap=Object.fromEntries((replyRows||[]).map(x=>[x.id,x.body]));const rendered=await Promise.all((data||[]).map(async m=>{const fileUrl=m.attachment_path?await signed(m.attachment_path):'';return `<article class="bubble ${m.sender_id===me.id?'mine':''}">${m.reply_to?`<small class="reply-preview">↩ ${esc(replyMap[m.reply_to]||'پیام اصلی در دسترس نیست')}</small>`:''}${m.forwarded_from?'<small class="reply-preview">⇢ پیام فورواردشده</small>':''}<div>${m.deleted_at?'این پیام حذف شده':esc(m.body)}</div>${m.attachment_path?(m.attachment_mime?.startsWith('image/')?`<a target="_blank" href="${esc(fileUrl)}"><img class="media-preview" src="${esc(fileUrl)}" alt="تصویر" loading="lazy"></a>`:m.attachment_mime?.startsWith('video/')?`<video class="media-preview" controls preload="metadata" src="${esc(fileUrl)}"></video>`:m.attachment_mime?.startsWith('audio/')?`<audio controls preload="metadata" src="${esc(fileUrl)}"></audio>`:`<a target="_blank" rel="noopener" href="${esc(fileUrl)}">${esc(m.attachment_name||'فایل پیوست')}</a>`):''}<small>${new Date(m.created_at).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}${m.edited_at?' · ویرایش‌شده':''}</small><div class="msgtools"><button data-reply="${m.id}">↩</button><button data-react="${m.id}">❤️</button><button data-save="${m.id}">☆</button><button data-forward="${m.id}">⇢</button>${m.sender_id===me.id?`<button data-edit="${m.id}">✎</button><button data-delete="${m.id}">×</button>`:''}<button data-pin="${m.id}">📌</button></div><div class="reacts">${(m.message_reactions||[]).map(r=>esc(r.emoji)).join(' ')}</div></article>`;}));$('#messages').innerHTML=rendered.join('')||'<div class="empty">هنوز پیامی نیست. اولین پیام را بفرست.</div>';$('#messages').scrollTop=$('#messages').scrollHeight;
+$$('[data-reply]').forEach(b=>b.onclick=()=>{replyId=b.dataset.reply;$('#replybar').textContent='در حال پاسخ به پیام · برای لغو کلیک کن';$('#replybar').onclick=()=>{replyId=null;$('#replybar').textContent='';};$('#message').focus();});
+$$('[data-edit]').forEach(b=>b.onclick=async()=>{const m=data.find(x=>x.id===b.dataset.edit),v=prompt('ویرایش پیام',m.body);if(v===null)return;const {error}=await sb.from('messages').update({body:v,edited_at:new Date().toISOString()}).eq('id',m.id);if(error)notice(error.message);});
+$$('[data-delete]').forEach(b=>b.onclick=async()=>{if(!confirm('پیام حذف شود؟'))return;const {error}=await sb.from('messages').update({body:'[پیام حذف شد]',deleted_at:new Date().toISOString()}).eq('id',b.dataset.delete);if(error)notice(error.message);});
+$$('[data-react]').forEach(b=>b.onclick=async()=>{const emoji=prompt('ایموجی واکنش','❤️');if(!emoji)return;const {error}=await sb.from('message_reactions').upsert({message_id:b.dataset.react,user_id:me.id,emoji});if(error)notice(error.message);else loadMessages();});
+$$('[data-save]').forEach(b=>b.onclick=async()=>{const {error}=await sb.from('saved_messages').upsert({user_id:me.id,message_id:b.dataset.save});notice(error?.message||'به پیام‌های ذخیره‌شده اضافه شد.');});
+$$('[data-forward]').forEach(b=>b.onclick=async()=>{const dest=prompt('شناسه گفتگوی مقصد را وارد کن');if(!dest)return;const m=data.find(x=>x.id===b.dataset.forward);const {error}=await sb.from('messages').insert({conversation_id:dest,sender_id:me.id,body:m.body,forwarded_from:m.id});notice(error?.message||'پیام فوروارد شد.');});
+$$('[data-pin]').forEach(b=>b.onclick=async()=>{const {error}=await sb.from('message_pins').upsert({conversation_id:chatId,message_id:b.dataset.pin,pinned_by:me.id});notice(error?.message||'پیام سنجاق شد.');});const {data:polls}=await sb.from('polls').select('*').eq('conversation_id',chatId).order('created_at',{ascending:false});for(const poll of polls||[]){const {data:votes}=await sb.from('poll_votes').select('option_index,user_id').eq('poll_id',poll.id);const counts={};(votes||[]).forEach(v=>counts[v.option_index]=(counts[v.option_index]||0)+1);const card=document.createElement('div');card.className='pollcard';card.innerHTML=`<b>📊 ${esc(poll.question)}</b><div>${(poll.options||[]).map((o,i)=>`<button class="polloption" data-vote="${i}">${esc(o)} · ${counts[i]||0}</button>`).join('')}</div>`;$('#messages').append(card);card.querySelectorAll('[data-vote]').forEach(btn=>btn.onclick=async()=>{const {error}=await sb.from('poll_votes').upsert({poll_id:poll.id,user_id:me.id,option_index:Number(btn.dataset.vote)});notice(error?.message||'رأی ثبت شد.');loadMessages();});}}
+async function signed(path){const {data}=await sb.storage.from('arad-media').createSignedUrl(path,3600);return data?.signedUrl||'#';}
+async function send(e){e.preventDefault();const input=$('#message'),body=input.value.trim();if(!body||!chatId)return;input.value='';const {data:expiry}=await sb.from('disappearing_settings').select('seconds').eq('conversation_id',chatId).maybeSingle();const row={conversation_id:chatId,sender_id:me.id,body,reply_to:replyId,expires_at:expiry?.seconds?new Date(Date.now()+expiry.seconds*1000).toISOString():null};replyId=null;$('#replybar').textContent='';const {error}=await sb.from('messages').insert(row);if(error)notice(error.message);else loadMessages();}
+async function uploadFile(e){const f=e.target.files?.[0];if(!f||!chatId)return;if(f.size>50*1024*1024)return notice('حداکثر حجم فایل ۵۰ مگابایت است.');const path=`${me.id}/${chatId}/${crypto.randomUUID()}-${f.name.replace(/[^\w.\-\u0600-\u06FF]/g,'_')}`;const {error}=await sb.storage.from('arad-media').upload(path,f);if(error)return notice(error.message);await sb.from('file_asset_metadata').insert({owner_id:me.id,conversation_id:chatId,storage_path:path,mime_type:f.type,byte_size:f.size});const {error:msgErr}=await sb.from('messages').insert({conversation_id:chatId,sender_id:me.id,body:f.type.startsWith('image/')?'تصویر':f.type.startsWith('video/')?'ویدئو':f.type.startsWith('audio/')?'پیام صوتی':'فایل',attachment_path:path,attachment_name:f.name,attachment_mime:f.type,message_type:f.type.startsWith('image/')?'image':f.type.startsWith('video/')?'video':f.type.startsWith('audio/')?'audio':'file'});notice(msgErr?.message||'فایل ارسال شد.');e.target.value='';loadMessages();}
+let recorder=null,recordedChunks=[];async function recordVoice(){if(!chatId)return notice('اول یک گفتگو باز کن.');if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return notice('ضبط صدا در این مرورگر پشتیبانی نمی‌شود.');if(recorder?.state==='recording'){recorder.stop();$('#record').textContent='🎙';return;}try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});recordedChunks=[];recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data);};recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const blob=new Blob(recordedChunks,{type:recorder.mimeType||'audio/webm'});if(blob.size>20*1024*1024)return notice('ویس بیشتر از ۲۰ مگابایت است.');const ext=blob.type.includes('ogg')?'ogg':'webm';const file=new File([blob],`voice-${Date.now()}.${ext}`,{type:blob.type});await uploadBlob(file);};recorder.start();$('#record').textContent='⏹ توقف';notice('در حال ضبط ویس؛ برای پایان دوباره دکمه را بزن.');}catch(e){notice('دسترسی میکروفون داده نشد: '+e.message);}}
+async function uploadBlob(f){const path=`${me.id}/${chatId}/${crypto.randomUUID()}-${f.name}`;const {error}=await sb.storage.from('arad-media').upload(path,f);if(error)return notice(error.message);await sb.from('file_asset_metadata').insert({owner_id:me.id,conversation_id:chatId,storage_path:path,mime_type:f.type,byte_size:f.size});const {error:msgErr}=await sb.from('messages').insert({conversation_id:chatId,sender_id:me.id,body:'پیام صوتی',attachment_path:path,attachment_name:f.name,attachment_mime:f.type,message_type:'audio'});notice(msgErr?.message||'ویس ارسال شد.');loadMessages();}
+async function createGroup(){const title=prompt('نام گروه یا کانال');if(!title)return;const kind=confirm('برای ساخت کانال OK و برای گروه Cancel را بزن')?'channel':'group';const {data:c,error}=await sb.from('conversations').insert({kind,title,created_by:me.id}).select().single();if(error)return notice(error.message);const {error:e}=await sb.from('conversation_members').insert({conversation_id:c.id,user_id:me.id,role:'owner'});if(e)return notice(e.message);await loadChats();openConversation(c.id);}
+async function setDisappearing(){const raw=prompt('مدت ناپدیدشدن پیام‌ها به ثانیه: 0=خاموش، 60، 3600، 86400 یا 604800','0');if(raw===null)return;const seconds=Number(raw);if(seconds===0){const {error}=await sb.from('disappearing_settings').delete().eq('conversation_id',chatId);return notice(error?.message||'پیام ناپدیدشونده خاموش شد.');}if(![60,3600,86400,604800].includes(seconds))return notice('مدت نامعتبر است.');const {error}=await sb.from('disappearing_settings').upsert({conversation_id:chatId,seconds,changed_by:me.id});notice(error?.message||'برای پیام‌های جدید این گفتگو فعال شد.');}
+async function scheduleMessage(){const body=prompt('متن پیام زمان‌بندی‌شده');if(!body)return;const when=prompt('زمان ارسال به وقت محلی (مثلاً 2026-12-01T18:30)');if(!when)return;const date=new Date(when);if(Number.isNaN(date.getTime())||date<=new Date())return notice('زمان آینده معتبر وارد کن.');const {error}=await sb.from('scheduled_messages').insert({conversation_id:chatId,sender_id:me.id,body,send_at:date.toISOString()});notice(error?.message||'پیام در صف سرور ذخیره شد؛ پس از نصب مهاجرت ۰۰۴ و فعال‌شدن pg_cron، حتی با بسته بودن مرورگر ارسال می‌شود.');}
+async function createPoll(){const question=prompt('سؤال نظرسنجی');if(!question)return;const opts=prompt('گزینه‌ها را با | جدا کن','بله|خیر');const options=(opts||'').split('|').map(x=>x.trim()).filter(Boolean);if(options.length<2)return notice('حداقل دو گزینه لازم است.');const {data,error}=await sb.from('polls').insert({conversation_id:chatId,created_by:me.id,question,options}).select().single();if(error)return notice(error.message);await sb.from('messages').insert({conversation_id:chatId,sender_id:me.id,body:`📊 نظرسنجی: ${question}\n${options.map((x,i)=>`${i+1}. ${x}`).join('\n')}`});notice('نظرسنجی ثبت شد. برای رأی‌گیری کامل، گزینه‌ها در جدول polls ذخیره شده‌اند.');loadMessages();}
+async function shareLocation(){if(!navigator.geolocation)return notice('موقعیت‌یابی در این مرورگر پشتیبانی نمی‌شود.');navigator.geolocation.getCurrentPosition(async p=>{const body=`موقعیت مکانی: https://maps.google.com/?q=${p.coords.latitude},${p.coords.longitude}`;const {error}=await sb.from('messages').insert({conversation_id:chatId,sender_id:me.id,body,message_type:'location'});notice(error?.message||'موقعیت ارسال شد.');loadMessages();},e=>notice(e.message),{enableHighAccuracy:true,timeout:10000});}
+async function loadSaved(){const {data,error}=await sb.from('saved_messages').select('message_id,messages(*)').eq('user_id',me.id);$('#items').innerHTML=error?esc(error.message):(data||[]).map(x=>`<div class="person"><span>${esc(x.messages?.body)}</span><button class="mini" data-jump="${x.messages?.conversation_id}">بازکردن</button><button class="mini danger" data-unsave="${x.message_id}">حذف</button></div>`).join('')||'<p class="muted">پیام ذخیره‌شده‌ای نیست.</p>';$$('[data-jump]').forEach(b=>b.onclick=()=>openConversation(b.dataset.jump));$$('[data-unsave]').forEach(b=>b.onclick=async()=>{const {error}=await sb.from('saved_messages').delete().eq('user_id',me.id).eq('message_id',b.dataset.unsave);notice(error?.message||'از ذخیره‌شده‌ها حذف شد.');loadSaved();});}
+async function loadStories(){const {data,error}=await sb.from('stories').select('id,user_id,caption,media_path,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false});const ids=[...new Set((data||[]).map(x=>x.user_id))];const {data:people}=ids.length?await sb.from('profiles').select('id,display_name').in('id',ids):{data:[]};const names=Object.fromEntries((people||[]).map(x=>[x.id,x.display_name]));$('#items').innerHTML=`<button id="addstory">＋ افزودن استوری (عکس/ویدئو)</button>`+(error?esc(error.message):(data||[]).map(st=>`<div class="person"><div><b>${esc(names[st.user_id]||'کاربر')}</b><small>${esc(st.caption)}</small></div><button class="mini" data-story="${st.id}">نمایش</button></div>`).join(''));$('#addstory').onclick=async()=>{const input=document.createElement('input');input.type='file';input.accept='image/*,video/mp4';input.onchange=async()=>{const f=input.files[0];if(!f)return;if(f.size>50*1024*1024)return notice('حداکثر ۵۰ مگابایت.');const path=`${me.id}/stories/${crypto.randomUUID()}-${f.name}`;const {error:u}=await sb.storage.from('arad-media').upload(path,f);if(u)return notice(u.message);await sb.from('file_asset_metadata').insert({owner_id:me.id,storage_path:path,mime_type:f.type,byte_size:f.size});const {error}=await sb.from('stories').insert({user_id:me.id,media_path:path,caption:prompt('توضیح استوری')||''});notice(error?.message||'استوری ثبت شد.');loadStories();};input.click();};$$('[data-story]').forEach(b=>b.onclick=async()=>{const st=data.find(x=>x.id===b.dataset.story);const link=await signed(st.media_path);window.open(link,'_blank','noopener');await sb.from('story_views').upsert({story_id:st.id,viewer_id:me.id});});}
+async function loadBots(){const {data,error}=await sb.from('bots').select('*').eq('owner_id',me.id);$('#items').innerHTML=`<button id="newbot">＋ ساخت ربات</button>`+(error?esc(error.message):(data||[]).map(b=>`<div class="person"><div><b>${esc(b.display_name)}</b><small>@${esc(b.username)} · ${b.is_active?'فعال':'غیرفعال'}</small></div><button class="mini" data-bot="${b.id}">فرمان‌ها</button></div>`).join(''));$('#newbot').onclick=async()=>{const username=prompt('یوزرنیم ربات');const name=prompt('نام نمایشی ربات');if(!username||!name)return;const {error}=await sb.from('bots').insert({owner_id:me.id,username:username.replace(/^@/,''),display_name:name});notice(error?.message||'پروفایل ربات ساخته شد؛ اجرای خودکار ربات و توکن امن هنوز به runtime سرور نیاز دارد.');loadBots();};$$('[data-bot]').forEach(b=>b.onclick=async()=>{const command=prompt('نام فرمان مانند /start');const response=prompt('پاسخ متنی');if(!command||!response)return;const {error}=await sb.from('bot_commands').insert({bot_id:b.dataset.bot,command,response});notice(error?.message||'فرمان ذخیره شد.');});}
+async function addGroupMember(){const username=(prompt('یوزرنیم فردی که می‌خواهی اضافه کنی')||'').replace(/^@/,'');if(!username)return;const {data:user,error}=await sb.from('profiles').select('id').eq('username',username.toLowerCase()).maybeSingle();if(error||!user)return notice('کاربر پیدا نشد.');const {error:e}=await sb.from('conversation_members').insert({conversation_id:chatId,user_id:user.id});notice(e?.message||'عضو اضافه شد.');}
+async function reportChat(){const reason=prompt('دلیل گزارش گفتگو');if(!reason)return;const {error}=await sb.from('reports').insert({reporter_id:me.id,target_conversation_id:chatId,reason});notice(error?.message||'گزارش ثبت شد.');}
+async function editProfile(){const name=prompt('نام نمایشی',profile.display_name);if(name===null)return;const bio=prompt('بیوگرافی',profile.bio||'');if(bio===null)return;const {error}=await sb.from('profiles').update({display_name:name,bio}).eq('id',me.id);notice(error?.message||'پروفایل ذخیره شد.');await loadProfile();layout();}
+async function loadProfile(){const {data}=await sb.from('profiles').select('*').eq('id',me.id).single();profile=data;}
+async function enableNotifications(){if(!('Notification' in window))return notice('اعلان مرورگر پشتیبانی نمی‌شود.');const permission=await Notification.requestPermission();notice(permission==='granted'?'اعلان مرورگر فعال شد؛ فقط وقتی سایت باز باشد.':'اجازه اعلان داده نشد.');}
+async function settings(){const choice=prompt('تنظیمات حساب:\n1) تأیید دومرحله‌ای\n2) فهرست دستگاه‌های شناخته‌شده\n3) خروج از سایر نشست‌ها\n4) تغییر تم','1');if(choice==='1')return manageMfa();if(choice==='2')return loadDevices();if(choice==='3'){if(!confirm('از سایر نشست‌های حساب خارج شود؟'))return;const {error}=await sb.auth.signOut({scope:'others'});notice(error?.message||'درخواست خروج سایر نشست‌ها انجام شد.');return;}if(choice==='4')toggleTheme();}
+async function manageMfa(){const {data,error}=await sb.auth.mfa.listFactors();if(error)return notice(error.message);const verified=(data?.totp||[]).find(x=>x.status==='verified');if(verified){if(!confirm('تأیید دومرحله‌ای غیرفعال شود؟'))return;const {error:e}=await sb.auth.mfa.unenroll({factorId:verified.id});return notice(e?.message||'تأیید دومرحله‌ای غیرفعال شد.');}const {data:enrolled,error:e}=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'ARAD CHAT'});if(e)return notice(e.message);alert('این آدرس را در برنامه Authenticator وارد یا QR آن را اسکن کن:\n'+(enrolled?.totp?.uri||enrolled?.totp?.secret||''));const code=prompt('کد ۶ رقمی برنامه Authenticator را وارد کن');if(!code)return notice('فعال‌سازی نیمه‌تمام ماند؛ از تنظیمات دوباره شروع کن.');const {data:challenge,error:ce}=await sb.auth.mfa.challenge({factorId:enrolled.id});if(ce)return notice(ce.message);const {error:ve}=await sb.auth.mfa.verify({factorId:enrolled.id,challengeId:challenge.id,code});notice(ve?.message||'تأیید دومرحله‌ای فعال شد.');}
+async function continueAfterLogin(){const {data,error}=await sb.auth.mfa.listFactors();if(error)return boot();const factor=(data?.totp||[]).find(x=>x.status==='verified');if(!factor)return boot();const {data:challenge,error:ce}=await sb.auth.mfa.challenge({factorId:factor.id});if(ce)return notice(ce.message);pendingMfa={factorId:factor.id,challengeId:challenge.id};auth('mfa','کد برنامه احراز هویت را وارد کن.');}
+function toggleTheme(){const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;localStorage.setItem('arad_theme',t);sb.from('user_settings').upsert({user_id:me.id,theme:t});}
+let adminSection='overview';
+async function adminCall(op,payload={}){const {data,error}=await sb.functions.invoke('admin-console',{body:{op,...payload}});if(error)throw error;return data?.data;}
+async function loadAdmin(){const {data:role}=await sb.from('staff_roles').select('role').eq('user_id',me.id).maybeSingle();if(!role){$('#items').innerHTML='<p class="muted">این حساب دسترسی مدیریتی ندارد. مالک باید نقش را امن از طریق SQL به حساب تأییدشده بدهد.</p>';return;}
+ const sections=[['overview','نمای کلی'],['owner','پنل مالک'],['users','کاربران و مدیران'],['groups','گروه‌ها و کانال‌ها'],['bots','ربات‌ها و فروشگاه'],['reports','گزارش‌ها'],['broadcast','پیام همگانی'],['invites','کدهای دعوت'],['stats','آمار'],['audit','سوابق مدیران'],['settings','تنظیمات امنیتی']];
+ $('#items').innerHTML=`<p>پنل ARAD CHAT · ${role.role==='owner'?'پشتیبان اراد چت · 666 · ':''}نقش: <b>${esc(role.role)}</b></p><div class="adminnav">${sections.map(([k,t])=>`<button class="mini ${adminSection===k?'chosen':''}" data-admin-tab="${k}">${t}</button>`).join('')}</div><div id="adminbody">در حال بارگذاری…</div>`;
+ $$('[data-admin-tab]').forEach(b=>b.onclick=()=>{adminSection=b.dataset.adminTab;loadAdmin();});
+ const body=$('#adminbody');
+ try{
+  if(adminSection==='owner'){
+   if(role.role!=='owner'){body.innerHTML='<p class="muted">این بخش فقط برای مالک اصلی فعال است.</p>';return;}
+   const {data:ownerProfile}=await sb.from('profiles').select('display_name,username').eq('id',me.id).maybeSingle();
+   const settings=await adminCall('get_settings');
+   body.innerHTML=`<h3>پنل اختصاصی مالک ARAD CHAT</h3>
+   <div class="adminstats"><div>نام نمایشی<strong>پشتیبان اراد چت</strong></div><div>شماره نمایشی<strong>666</strong></div><div>شناسه حساب<strong>${esc(me.id.slice(0,8))}…</strong></div><div>نقش<strong>OWNER</strong></div></div>
+   <p>حساب مالک واردشده: <b>${esc(me.email||'')}</b> · نام پروفایل: ${esc(ownerProfile?.display_name||'—')} · @${esc(ownerProfile?.username||'—')}</p>
+   <h4>کنترل‌های مالک</h4><ul><li>مدیریت مدیران و ناظران</li><li>بن موقت و دائمی و رفع بن</li><li>اعطای/لغو تیک آبی و پریمیوم</li><li>مدیریت گروه‌ها، کانال‌ها و فروشگاه ربات</li><li>رسیدگی به گزارش‌ها و پیام همگانی</li><li>کدهای دعوت، آمار، گزارش فعالیت و تنظیمات امنیتی</li></ul>
+   <h4>تنظیمات فعلی</h4><pre>${esc(JSON.stringify(settings,null,2))}</pre>
+   <p class="muted">نقش مالک از جدول staff_roles خوانده می‌شود و باید یک‌بار توسط مدیر پایگاه داده برای ایمیل تأییدشده تنظیم شود. رمز مالک یا کلید محرمانه در مرورگر ذخیره نمی‌شود.</p>
+   <button id="ownerRefresh">به‌روزرسانی پنل</button>`;
+   $('#ownerRefresh').onclick=()=>loadAdmin();
+  }
+  if(adminSection==='overview'){const x=await adminCall('stats');body.innerHTML=`<h3>داشبورد مالک و مدیر</h3><div class="adminstats">${[['کاربران',x.profiles],['پیام‌ها',x.messages],['گفتگوها',x.conversations],['فایل‌ها',x.file_asset_metadata],['ربات‌ها',x.bots],['گزارش‌ها',x.reports],['حجم فایل (MB)',(x.storage_bytes/1048576).toFixed(1)]].map(([k,v])=>`<div>${k}<strong>${v}</strong></div>`).join('')}</div><p class="muted">آمار از دیتابیس خوانده می‌شود.</p>`;}
+  if(adminSection==='users'){const rows=await adminCall('list_users',{page:1,per_page:50});const staffRows=await adminCall('list_staff');body.innerHTML=`<h3>کاربران و مدیران (۵۰ مورد اخیر)</h3><h4>مدیران فعلی</h4>${staffRows.map(x=>`<div class="person"><div><b>${esc(x.role)}</b><small>${x.user_id}</small></div></div>`).join('')||'مدیری ثبت نشده است.'}<div class="adminform"><input id="adminuid" placeholder="UUID کاربر"><select id="adminrole"><option value="admin">مدیر</option><option value="moderator">ناظر</option></select><button id="grantrole">اعطای نقش</button><button id="revokerole" class="secondary">لغو نقش</button><select id="moderationAction"><option value="ban_temp">بن موقت</option><option value="ban_permanent">بن دائمی</option><option value="unban">رفع بن</option><option value="verify_grant">اعطای تیک آبی</option><option value="verify_revoke">لغو تیک آبی</option><option value="premium_grant">فعال‌سازی پریمیوم</option><option value="premium_revoke">لغو پریمیوم</option></select><select id="moderationDays"><option>1</option><option>3</option><option>10</option><option>15</option><option>30</option><option>90</option><option>100</option></select><input id="moderationReason" placeholder="دلیل اقدام"><button id="moderateUser">اجرای اقدام کاربر</button><button id="deleteUser" class="danger">حذف دائمی حساب انتخاب‌شده</button></div>${rows.map(u=>`<div class="person"><div><b>${esc(u.email||u.id)}</b><small>${u.id} · آخرین ورود: ${esc(u.last_sign_in_at||'—')}</small></div><button class="mini" data-select-user="${u.id}">انتخاب</button></div>`).join('')}`;$$('[data-select-user]').forEach(b=>b.onclick=()=>$('#adminuid').value=b.dataset.selectUser);$('#grantrole').onclick=async()=>{try{await adminCall('set_role',{user_id:val('adminuid'),role:val('adminrole')});notice('نقش ثبت شد.');}catch(e){notice(e.message)}};$('#revokerole').onclick=async()=>{try{await adminCall('remove_role',{user_id:val('adminuid')});notice('نقش لغو شد.');}catch(e){notice(e.message)}};$('#moderateUser').onclick=async()=>{try{const {data,error}=await sb.functions.invoke('admin-action',{body:{action:val('moderationAction'),target_user_id:val('adminuid'),reason:val('moderationReason'),days:Number(val('moderationDays'))}});if(error)throw error;notice('اقدام مدیریتی ثبت شد.');}catch(e){notice(e.message)}};$('#deleteUser').onclick=async()=>{const uid=val('adminuid');if(!uid)return notice('ابتدا کاربر را انتخاب کن.');if(!confirm('حذف حساب، پیامدهای غیرقابل‌بازگشت دارد. ادامه می‌دهی؟'))return;const confirmation=prompt('برای تأیید دقیقاً DELETE USER را وارد کن:');if(confirmation!=='DELETE USER')return notice('حذف لغو شد.');try{await adminCall('delete_user',{user_id:uid,confirmation});notice('حساب حذف شد.');loadAdmin();}catch(e){notice(e.message)}};}
+  if(adminSection==='groups'){const rows=await adminCall('list_groups');body.innerHTML=`<h3>مدیریت گروه‌ها و کانال‌ها</h3>${rows.map(g=>`<div class="person"><div><b>${esc(g.title||g.kind)}</b><small>${g.kind} · ${g.id}</small></div><button class="mini" data-group-id="${g.id}">مدیریت</button></div>`).join('')||'موردی وجود ندارد.'}`;$$('[data-group-id]').forEach(b=>b.onclick=async()=>{const act=prompt('add / remove / promote / demote / rename','remove');if(!act)return;try{if(act==='rename'){const title=prompt('نام جدید');if(title===null)return;const description=prompt('توضیحات جدید')||'';await adminCall('group_action',{conversation_id:b.dataset.groupId,action:act,title,description});}else{const uid=prompt('UUID کاربر');if(!uid)return;await adminCall('group_action',{conversation_id:b.dataset.groupId,user_id:uid,action:act});}notice('عملیات انجام شد.');}catch(e){notice(e.message)}});}
+  if(adminSection==='bots'){const rows=await adminCall('list_bots');const listings=await adminCall('list_bot_listings');body.innerHTML=`<h3>ربات‌ها</h3>${rows.map(b=>`<div class="person"><div><b>${esc(b.display_name)} (@${esc(b.username)})</b><small>${b.is_active?'فعال':'غیرفعال'} · ${b.id}</small></div></div>`).join('')||'رباتی وجود ندارد.'}<h3>درخواست‌های فروشگاه</h3>${listings.map(x=>`<div class="person"><div><b>${esc(x.category)} · ${x.status}</b><small>${x.id} · Bot ${x.bot_id}</small></div><button class="mini" data-review-bot="${x.id}">بررسی</button></div>`).join('')||'درخواستی ثبت نشده.'}<p class="muted">تأیید فهرست فروشگاه فقط وضعیت لیستینگ را مدیریت می‌کند؛ runtime امن ربات‌ها هنوز نیازمند پیاده‌سازی است.</p>`;$$('[data-review-bot]').forEach(b=>b.onclick=async()=>{const status=prompt('approved / rejected / disabled','approved');if(!status)return;try{await adminCall('review_bot',{id:b.dataset.reviewBot,status});notice('وضعیت فروشگاه به‌روزرسانی شد.');loadAdmin();}catch(e){notice(e.message)}});}
+  if(adminSection==='reports'){const rows=await adminCall('list_reports');body.innerHTML=`<h3>صندوق @Report</h3>${rows.map(r=>`<div class="person"><div><b>${esc(r.reason)}</b><small>${r.status} · ${r.id}</small></div><button class="mini" data-report-id="${r.id}">بستن/بازکردن</button></div>`).join('')||'گزارشی نیست.'}`;$$('[data-report-id]').forEach(b=>b.onclick=async()=>{const status=prompt('وضعیت جدید: open / resolved / dismissed','resolved');if(!status)return;try{await adminCall('update_report',{id:b.dataset.reportId,status});loadAdmin();}catch(e){notice(e.message)}});}
+  if(adminSection==='broadcast')body.innerHTML=`<h3>ارسال پیام همگانی</h3><input id="btitle" placeholder="عنوان اطلاعیه"><textarea id="bmessage" rows="4" placeholder="متن پیام برای همه کاربران"></textarea><button id="sendbroadcast">ارسال به همه کاربران</button><p class="muted">این عملیات برای هر کاربر یک اعلان داخل برنامه می‌سازد؛ ارسال ایمیل یا Push نیست.</p>`,$('#sendbroadcast').onclick=async()=>{if(!confirm('پیام برای همه کاربران ارسال شود؟'))return;try{const x=await adminCall('send_broadcast',{title:val('btitle'),message:val('bmessage')});notice(`برای ${x.delivered_records} حساب اعلان ثبت شد.`);}catch(e){notice(e.message)}};
+  if(adminSection==='invites'){const rows=await adminCall('list_invites');body.innerHTML=`<h3>کدهای دعوت</h3><input id="inviteuses" type="number" min="1" value="1" placeholder="تعداد استفاده"><button id="createinvite">ساخت کد دعوت</button><div id="inviteout"></div>${rows.map(x=>`<div class="person"><div><b>${esc(x.code)}</b><small>${x.used_count}/${x.max_uses} · ${esc(x.expires_at||'بدون انقضا')}</small></div><button class="mini danger" data-revoke-invite="${esc(x.code)}">لغو</button></div>`).join('')}`;$$('[data-revoke-invite]').forEach(b=>b.onclick=async()=>{try{await adminCall('revoke_invite',{code:b.dataset.revokeInvite});loadAdmin();}catch(e){notice(e.message)}});$('#createinvite').onclick=async()=>{try{const x=await adminCall('create_invite',{max_uses:Number(val('inviteuses')||1)});$('#inviteout').textContent='کد جدید: '+x.code; }catch(e){notice(e.message)}};}
+  if(adminSection==='stats'){const x=await adminCall('stats');body.innerHTML=`<h3>آمار سامانه</h3><pre>${esc(JSON.stringify(x,null,2))}</pre>`;}
+  if(adminSection==='audit'){const rows=await adminCall('audit');body.innerHTML=`<h3>سوابق فعالیت مدیران</h3>${rows.map(x=>`<div class="person"><div><b>${esc(x.action)}</b><small>${x.actor_id} · ${new Date(x.created_at).toLocaleString('fa-IR')}</small></div></div>`).join('')||'سابقه‌ای ثبت نشده.'}`;}
+  if(adminSection==='settings'){const rows=await adminCall('get_settings');body.innerHTML=`<h3>تنظیمات عمومی و امنیتی</h3><input id="settingkey" placeholder="کلید تنظیم (مثلاً maintenance_mode)"><textarea id="settingvalue" rows="3" placeholder='مقدار JSON، مثلاً true یا "متن"'></textarea><button id="savesetting">ذخیره تنظیم</button><h4>تنظیمات فعلی</h4><pre>${esc(JSON.stringify(rows,null,2))}</pre>`;$('#savesetting').onclick=async()=>{try{const v=JSON.parse(val('settingvalue'));await adminCall('set_setting',{key:val('settingkey'),value:v});notice('تنظیم ذخیره شد.');loadAdmin();}catch(e){notice('JSON نامعتبر یا خطا: '+e.message)}};}
+ }catch(e){body.innerHTML=`<p class="muted">خطا در بارگذاری پنل: ${esc(e.message)}. تابع admin-console را منتشر و Secrets را تنظیم کن.</p>`;}
+}
+async function registerDevice(){if(!me)return;let key=localStorage.getItem('arad_device_key');if(!key){key=crypto.randomUUID();localStorage.setItem('arad_device_key',key);}const label=(navigator.userAgent||'مرورگر').slice(0,120);const platform=(navigator.userAgentData?.platform||navigator.platform||'unknown').slice(0,60);const {error}=await sb.from('devices').upsert({user_id:me.id,device_key:key,label,platform,user_agent:label,is_current:true,last_seen_at:new Date().toISOString()},{onConflict:'user_id,device_key'});if(error)console.warn('device registry:',error.message);}
+async function loadDevices(){const {data,error}=await sb.from('devices').select('id,label,platform,last_seen_at,created_at,device_key').eq('user_id',me.id).order('last_seen_at',{ascending:false});if(error)return notice(error.message);$('#devicesOverlay')?.remove();const current=localStorage.getItem('arad_device_key');const el=document.createElement('div');el.id='devicesOverlay';el.className='call-overlay';el.innerHTML=`<div class="call-card device-card"><h3>دستگاه‌های شناخته‌شده</h3><div>${(data||[]).map(d=>`<div class="person"><div><b>${d.device_key===current?'این دستگاه':'دستگاه دیگر'}</b><small>${esc(d.platform||'')} · ${esc(d.label||'')}<br>آخرین فعالیت: ${new Date(d.last_seen_at).toLocaleString('fa-IR')}</small></div>${d.device_key===current?'<span>فعلی</span>':`<button class="mini danger" data-device-remove="${d.id}">حذف ثبت</button>`}</div>`).join('')||'دستگاهی ثبت نشده است.'}</div><p class="muted">این فهرست مرورگرهایی را نشان می‌دهد که با ARAD CHAT وارد شده‌اند؛ حذف مورد، نشست Auth را به‌تنهایی باطل نمی‌کند.</p><button id="deviceSignoutOthers" class="secondary">خروج از نشست‌های دیگر</button><button id="closeDevices">بستن</button></div>`;document.body.append(el);el.querySelector('#closeDevices').onclick=()=>el.remove();el.querySelector('#deviceSignoutOthers').onclick=async()=>{if(!confirm('از نشست‌های دیگر خارج شود؟'))return;const {error}=await sb.auth.signOut({scope:'others'});notice(error?.message||'درخواست خروج انجام شد.');};el.querySelectorAll('[data-device-remove]').forEach(b=>b.onclick=async()=>{const {error}=await sb.from('devices').delete().eq('id',b.dataset.deviceRemove).eq('user_id',me.id);if(error)return notice(error.message);notice('ثبت دستگاه حذف شد.');loadDevices();});}
+async function manageGroup(){const {data:c}=await sb.from('conversations').select('id,kind,title,description,created_by').eq('id',chatId).single();if(!c)return;const choice=prompt(`مدیریت ${c.kind==='channel'?'کانال':'گروه'}\n1) تغییر نام و توضیحات\n2) افزودن عضو\n3) حذف عضو\n4) ارتقای عضو به مدیر\n5) عزل مدیر\n6) فهرست اعضا`,'6');if(choice==='1'){const title=prompt('نام',c.title||'');if(title===null)return;const description=prompt('توضیحات',c.description||'')||'';const {error}=await sb.rpc('update_conversation_details',{p_conversation_id:chatId,p_title:title,p_description:description});return notice(error?.message||'اطلاعات به‌روزرسانی شد.');}if(choice==='6'){const {data:m,error}=await sb.from('conversation_members').select('user_id,role,profiles(username,display_name)').eq('conversation_id',chatId);if(error)return notice(error.message);alert((m||[]).map(x=>`${x.profiles?.display_name||x.user_id} (@${x.profiles?.username||'?'}) — ${x.role}`).join('\n')||'عضوی نیست');return;}if(!['2','3','4','5'].includes(choice))return;const username=(prompt('یوزرنیم عضو')||'').replace(/^@/,'').toLowerCase();if(!username)return;const {data:u,error:ue}=await sb.from('profiles').select('id').eq('username',username).maybeSingle();if(ue||!u)return notice('کاربر پیدا نشد.');const action=({'2':'add','3':'remove','4':'promote','5':'demote'})[choice];const {error}=await sb.rpc('manage_conversation_member',{p_conversation_id:chatId,p_user_id:u.id,p_action:action});notice(error?.message||'مدیریت اعضا انجام شد.');}
+let activeCall=null,pc=null,localStream=null,callChannel=null,pendingRemoteIce=[],callTimeout=null;
+async function startCall(type){if(!chatId)return notice('اول یک گفتگوی خصوصی باز کن.');const {data:members}=await sb.from('conversation_members').select('user_id').eq('conversation_id',chatId);const peer=(members||[]).find(x=>x.user_id!==me.id)?.user_id;if(!peer||(members||[]).length!==2)return notice('تماس فعلاً فقط در گفتگوی دونفره پشتیبانی می‌شود.');try{pendingRemoteIce=[];localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==='video'});pc=new RTCPeerConnection({iceServers:[
+ {urls:'stun:stun.l.google.com:19302'},
+ ...(import.meta.env.VITE_TURN_URL?[{urls:import.meta.env.VITE_TURN_URL,username:import.meta.env.VITE_TURN_USERNAME||'',credential:import.meta.env.VITE_TURN_CREDENTIAL||''}]:[])
+]});localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));const remote=new MediaStream();const pendingIce=[];pc.onicecandidate=e=>{if(e.candidate){if(activeCall)sb.from('call_ice_candidates').insert({call_id:activeCall,sender_id:me.id,candidate:e.candidate.toJSON()}).then(({error})=>{if(error)console.warn('ICE send failed',error.message)});else pendingIce.push(e.candidate.toJSON());}};pc.ontrack=e=>{e.streams[0].getTracks().forEach(t=>remote.addTrack(t));showCallUi(remote,type);};const offer=await pc.createOffer();await pc.setLocalDescription(offer);const {data:call,error}=await sb.from('call_sessions').insert({conversation_id:chatId,caller_id:me.id,callee_id:peer,call_type:type,status:'ringing',offer:pc.localDescription.toJSON()}).select().single();if(error)throw error;activeCall=call.id;clearTimeout(callTimeout);callTimeout=setTimeout(async()=>{if(activeCall===call.id){await sb.from('call_sessions').update({status:'missed'}).eq('id',call.id);endCall(false);notice('پاسخی دریافت نشد.');}},45000);for(const candidate of pendingIce)await sb.from('call_ice_candidates').insert({call_id:activeCall,sender_id:me.id,candidate});watchCall(activeCall);showCallUi(remote,type);notice('در حال برقراری تماس…');}catch(e){endCall();notice('تماس برقرار نشد: '+e.message);}}
+function showCallUi(remote,type){
+ let el=$('#callOverlay');if(!el){el=document.createElement('div');el.id='callOverlay';el.className='call-overlay';document.body.append(el);}
+ el.innerHTML=`<div class="call-card"><h3>تماس ${type==='video'?'تصویری':'صوتی'} ARAD</h3>
+ ${type==='video'?'<video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay muted playsinline></video>':'<div class="call-audio-state">◉<p>تماس صوتی ARAD</p><audio id="remoteAudio" autoplay playsinline></audio></div>'}
+ <p id="callStatus">تماس برقرار است</p><div class="call-controls"><button id="muteCall" class="secondary">بی‌صدا کردن میکروفون</button><button id="hangup" class="danger">پایان تماس</button></div></div>`;
+ if(type==='video'){const rv=$('#remoteVideo');rv.srcObject=remote;const lv=$('#localVideo');lv.srcObject=localStream;}
+ else {const ra=$('#remoteAudio');ra.srcObject=remote;ra.play?.().catch(()=>{});}
+ $('#muteCall').onclick=()=>{const tracks=localStream?.getAudioTracks()||[];if(!tracks.length)return;const next=!tracks[0].enabled;tracks.forEach(t=>t.enabled=next);$('#muteCall').textContent=next?'بی‌صدا کردن میکروفون':'فعال‌کردن میکروفون';};
+ $('#hangup').onclick=endCall;
+}
+async function watchCall(id){if(callChannel)sb.removeChannel(callChannel);callChannel=sb.channel('call-'+id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'call_sessions',filter:`id=eq.${id}`},async payload=>{const c=payload.new;if(c.answer&&pc&&pc.signalingState==='have-local-offer'){clearTimeout(callTimeout);await pc.setRemoteDescription(c.answer);for(const ice of pendingRemoteIce.splice(0))try{await pc.addIceCandidate(ice);}catch{}}if(c.status==='ended'||c.status==='rejected'||c.status==='missed')endCall(false);}).on('postgres_changes',{event:'INSERT',schema:'public',table:'call_ice_candidates',filter:`call_id=eq.${id}`},async payload=>{if(payload.new.sender_id!==me.id&&pc){if(pc.remoteDescription)try{await pc.addIceCandidate(payload.new.candidate);}catch(e){console.warn(e);}else pendingRemoteIce.push(payload.new.candidate);}}).subscribe();const {data:existing}=await sb.from('call_ice_candidates').select('candidate,sender_id').eq('call_id',id);for(const c of existing||[])if(c.sender_id!==me.id&&pc){if(pc.remoteDescription)try{await pc.addIceCandidate(c.candidate);}catch{}else pendingRemoteIce.push(c.candidate);}}
+async function answerIncomingCall(call){try{pendingRemoteIce=[];chatId=call.conversation_id;localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:call.call_type==='video'});pc=new RTCPeerConnection({iceServers:[
+ {urls:'stun:stun.l.google.com:19302'},
+ ...(import.meta.env.VITE_TURN_URL?[{urls:import.meta.env.VITE_TURN_URL,username:import.meta.env.VITE_TURN_USERNAME||'',credential:import.meta.env.VITE_TURN_CREDENTIAL||''}]:[])
+]});localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));const remote=new MediaStream();pc.ontrack=e=>e.streams[0].getTracks().forEach(t=>remote.addTrack(t));pc.onicecandidate=e=>{if(e.candidate)sb.from('call_ice_candidates').insert({call_id:call.id,sender_id:me.id,candidate:e.candidate.toJSON()}).then(({error})=>{if(error)console.warn('ICE send failed',error.message)});};activeCall=call.id;clearTimeout(callTimeout);await pc.setRemoteDescription(call.offer);const answer=await pc.createAnswer();await pc.setLocalDescription(answer);const {error}=await sb.from('call_sessions').update({answer:pc.localDescription.toJSON(),status:'accepted'}).eq('id',call.id);if(error)throw error;watchCall(call.id);showCallUi(remote,call.call_type);}catch(e){notice('پاسخ تماس ناموفق: '+e.message);endCall();}}
+async function endCall(update=true){clearTimeout(callTimeout);if(update&&activeCall)await sb.from('call_sessions').update({status:'ended'}).eq('id',activeCall);if(pc){pc.close();pc=null;}pendingRemoteIce=[];if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null;}if(callChannel){sb.removeChannel(callChannel);callChannel=null;}activeCall=null;$('#callOverlay')?.remove();}
+function listenIncomingCalls(){sb.channel('incoming-calls-'+me.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'call_sessions',filter:`callee_id=eq.${me.id}`},async payload=>{const c=payload.new;if(c.status!=='ringing'||activeCall)return;const yes=confirm(`تماس ${c.call_type==='video'?'تصویری':'صوتی'} ورودی. پاسخ می‌دهی؟`);if(yes)await answerIncomingCall(c);else await sb.from('call_sessions').update({status:'rejected'}).eq('id',c.id);}).subscribe();}
+
+
+async function boot(){const {data:{user}}=await sb.auth.getUser();if(!user)return auth();me=user;const {data:staffRole}=await sb.from('staff_roles').select('role').eq('user_id',me.id).maybeSingle();ownerMode=staffRole?.role==='owner';await loadProfile();if(!profile){const u=(me.email.split('@')[0]||'user').replace(/[^a-z0-9_]/gi,'').slice(0,16)+'_'+me.id.slice(0,4);const {data,error}=await sb.from('profiles').insert({id:me.id,username:u.toLowerCase(),display_name:u}).select().single();if(error)return auth('login','ساخت پروفایل ناموفق: '+error.message);profile=data;}document.documentElement.dataset.theme=localStorage.getItem('arad_theme')||'dark';layout();await registerDevice();listenIncomingCalls();}
+async function start(){if(!configured)return auth('login','ابتدا فایل .env را با URL و کلید عمومی Supabase تنظیم کن.');sb.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY')auth('reset-confirm');});const {data}=await sb.auth.getSession();if(data.session)await continueAfterLogin();else auth();}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+start();
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/src/style.css
+################################################################################
+
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap');
+:root{font-family:Vazirmatn,Tahoma,sans-serif;color:#e8edf2;background:#0e1621;--bg:#0e1621;--panel:#17212b;--panel2:#202f3d;--line:#293b4b;--text:#e8edf2;--muted:#8fa2b2;--accent:#2b8bd6;--mine:#245b80}
+:root[data-theme="light"]{--bg:#f2f5f8;--panel:#fff;--panel2:#e8eef4;--line:#d6e0e8;--text:#17212b;--muted:#657786;--mine:#d7edff;color:var(--text)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}button,input,select{font:inherit}button{border:0;border-radius:10px;background:var(--accent);color:white;padding:10px 14px;cursor:pointer}button:disabled{opacity:.5}.top{height:58px;background:var(--panel);display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid var(--line);color:var(--muted)}.top>b{color:#62a9e8}.topright{display:flex;align-items:center;gap:9px}.mini{padding:7px 10px;font-size:12px}.danger{background:#783d46}.secondary{background:var(--panel2);color:var(--text)}.ghost{background:transparent;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;width:min(440px,calc(100% - 28px));margin:7vh auto}.auth h1{margin:0}.muted,.tiny{color:var(--muted);font-size:13px;line-height:1.8}.tiny{font-size:11px;margin-top:18px}label{display:block;font-size:13px;margin:14px 0 6px;color:var(--muted)}input,select{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px;padding:11px;outline:none}.auth button{width:100%;margin-top:12px}.status,.notice{color:#78c5ff;font-size:12px;min-height:20px;padding:3px 12px}
+.three{height:calc(100dvh - 58px);max-width:1600px;margin:auto;display:grid;grid-template-columns:64px 310px minmax(0,1fr);min-height:0}.rail{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;gap:8px;padding:10px 6px}.rail button{font-size:11px;padding:10px 3px;background:transparent;color:var(--muted)}.rail button.chosen{background:var(--panel2);color:var(--text)}.listpane{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;padding:12px;gap:10px}.panehead{display:flex;justify-content:space-between;align-items:center}.searchrow{display:flex;gap:6px}.searchrow input{min-width:0}.items,#results{overflow:auto}.person{display:flex;align-items:center;gap:7px;padding:10px 4px;border-bottom:1px solid var(--line);font-size:12px}.person>div{flex:1;min-width:0}.person small,.chatitem small{display:block;color:var(--muted);font-size:11px}.person button{white-space:nowrap}.chatitem{display:block;width:100%;text-align:right;background:transparent;color:var(--text);border-bottom:1px solid var(--line);border-radius:0;padding:12px}.profilefoot{display:flex;gap:8px;margin-top:auto}.profilefoot button{flex:1}.conversation{display:flex;flex-direction:column;min-width:0;min-height:0}.chathead{padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line);min-height:55px;display:flex;justify-content:space-between;align-items:center;gap:8px}.headtools{display:flex;gap:5px;flex-wrap:wrap}.messages{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:10px}.empty{margin:auto;color:var(--muted);text-align:center;font-size:14px}.bubble{max-width:min(75%,650px);align-self:flex-start;background:var(--panel2);border-radius:14px 14px 14px 3px;padding:10px 13px;white-space:pre-wrap;overflow-wrap:anywhere;min-width:120px}.bubble.mine{align-self:flex-end;background:var(--mine);color:var(--text);border-radius:14px 14px 3px 14px}.bubble small{display:block;color:var(--muted);font-size:10px;text-align:left;margin-top:5px}.msgtools{display:flex;gap:3px;justify-content:flex-end;opacity:.75}.msgtools button{padding:2px 6px;background:transparent;color:var(--text);font-size:12px}.reacts{font-size:12px}.composer{display:flex;gap:8px;padding:12px;background:var(--panel);align-items:center}.composer input:not([hidden]){flex:1;min-width:0}.attach{margin:0;background:var(--panel2);padding:7px 12px;border-radius:9px;cursor:pointer;font-size:20px}.replybar{padding:0 15px;color:#78c5ff;font-size:12px;cursor:pointer}.notice{background:var(--panel)}
+@media(max-width:850px){.three{grid-template-columns:52px 230px minmax(0,1fr)}}@media(max-width:650px){.three{grid-template-columns:1fr;grid-template-rows:42px 34% minmax(0,1fr);height:calc(100dvh - 58px)}.rail{grid-row:1;flex-direction:row;overflow:auto;border:0;border-bottom:1px solid var(--line);padding:4px}.rail button{min-width:64px}.listpane{grid-row:2;display:flex;max-height:34dvh;border:0;padding:8px}.conversation{grid-row:3;min-height:0}.bubble{max-width:90%}.chathead{font-size:13px}.headtools .mini{font-size:10px;padding:5px}.profilefoot{display:none}}
+.pollcard{align-self:stretch;max-width:560px;background:var(--panel);border:1px solid var(--line);padding:12px;border-radius:12px}.pollcard>div{display:grid;gap:6px;margin-top:9px}.polloption{background:var(--panel2);color:var(--text);text-align:right}
+
+.media-preview{display:block;max-width:min(100%,420px);max-height:360px;border-radius:10px;margin:8px 0;object-fit:contain;background:#000}audio{display:block;max-width:min(100%,320px);margin:8px 0}.bubble a{color:inherit;text-decoration:underline}.headtools{max-width:72%;overflow-x:auto}.chathead> b{min-width:90px}
+@media(max-width:650px){.top{padding:0 10px}.topright{gap:4px}.topright button{padding:6px}.headtools{max-width:65%;flex-wrap:nowrap}.headtools .mini{white-space:nowrap}.composer{padding:8px;gap:5px}.composer button{padding:8px}.messages{padding:10px}}
+.reply-preview{display:block;background:rgba(0,0,0,.12);border-right:3px solid var(--accent);padding:4px 7px;border-radius:5px;margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.adminstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0}.adminstats>div{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px;font-size:12px}.adminstats strong{display:block;font-size:18px;margin-top:4px}
+.adminnav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.adminnav .chosen{outline:2px solid var(--accent,#5b8cff)}.adminform{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.adminform input,.adminform select{min-width:130px;flex:1}.call-overlay{position:fixed;inset:0;z-index:9999;background:#000b;display:grid;place-items:center;padding:18px}.call-card{background:var(--panel,#202633);color:var(--text,#fff);padding:20px;border-radius:18px;width:min(520px,96vw);display:grid;gap:12px;text-align:center}.call-card video{width:100%;max-height:45vh;background:#111;border-radius:12px;object-fit:cover}.call-card #localVideo{max-height:120px}.call-card .danger{background:#b42335;color:white}
+.device-card{max-height:90vh;overflow:auto;text-align:right}.device-card .person{align-items:center}.device-card .person small{direction:ltr;display:block;overflow-wrap:anywhere}
+
+/* v0.5 owner panel and audio-call controls */
+.call-audio-state{display:grid;place-items:center;min-height:150px;font-size:2rem;color:var(--muted)}
+.call-audio-state p{font-size:1rem}
+.call-audio-state audio{width:100%;max-width:320px}
+.call-controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.adminnav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.adminnav button{white-space:normal}
+#adminbody{padding:8px 0}
+#adminbody pre{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel,#202b36);padding:10px;border-radius:10px}
+#adminbody .adminstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
+#adminbody .adminstats>div{padding:12px;border:1px solid var(--border,#34414d);border-radius:10px;overflow-wrap:anywhere}
+#adminbody .adminstats strong{display:block;margin-top:7px}
+@media(max-width:700px){.call-card{width:min(94vw,460px)}.call-controls button{flex:1}}
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/supabase/OWNER_BOOTSTRAP.sql
+################################################################################
+
+-- OWNER BOOTSTRAP — run once in Supabase SQL Editor after creating your account.
+-- 1) Register/sign in to ARAD CHAT with the email you will use as owner.
+-- 2) Verify that email in Supabase Auth.
+-- 3) Replace the email below with that exact email and run this query.
+-- Never put a service-role key or owner password in frontend code.
+insert into public.staff_roles (user_id, role, granted_by)
+select id, 'owner', id
+from auth.users
+where lower(email) = lower('arezopourahmad902@gmail.com')
+  and email_confirmed_at is not null
+on conflict (user_id) do update
+set role = 'owner', granted_by = excluded.granted_by;
+
+-- Confirm that exactly the intended account is marked owner:
+select u.id, u.email, u.email_confirmed_at, r.role
+from auth.users u
+join public.staff_roles r on r.user_id = u.id
+where r.role = 'owner';
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/supabase/admin_schema.sql
+################################################################################
+
+-- ARAD CHAT admin / owner foundation.
+-- SECURITY: all these tables intentionally have RLS enabled with no client policies.
+-- Manage them only through trusted Edge Functions after verifying the owner/admin role.
+
+create table if not exists public.staff_roles (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  role text not null check (role in ('owner','admin','moderator')),
+  granted_by uuid references auth.users(id),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.admin_permissions (
+  role text not null check (role in ('admin','moderator')),
+  permission text not null,
+  primary key(role, permission)
+);
+
+create table if not exists public.admin_user_actions (
+  id uuid primary key default gen_random_uuid(),
+  target_user_id uuid not null references auth.users(id) on delete cascade,
+  actor_id uuid not null references auth.users(id),
+  action text not null check (action in ('ban_temp','ban_permanent','unban','verify_grant','verify_revoke','premium_grant','premium_revoke')),
+  reason text,
+  expires_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.admin_announcements (
+  id uuid primary key default gen_random_uuid(),
+  created_by uuid not null references auth.users(id),
+  title text not null,
+  body text not null,
+  audience text not null default 'all' check (audience in ('all','active','premium')),
+  status text not null default 'draft' check (status in ('draft','queued','sent','cancelled')),
+  scheduled_at timestamptz,
+  sent_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.admin_settings (
+  key text primary key,
+  value jsonb not null,
+  updated_by uuid references auth.users(id),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.bot_store_listings (
+  id uuid primary key default gen_random_uuid(),
+  bot_id uuid not null references public.bots(id) on delete cascade,
+  submitted_by uuid not null references auth.users(id),
+  status text not null default 'pending' check (status in ('pending','approved','rejected','disabled')),
+  category text not null default 'general',
+  reviewed_by uuid references auth.users(id),
+  reviewed_at timestamptz,
+  created_at timestamptz not null default now(),
+  unique(bot_id)
+);
+
+create table if not exists public.admin_group_actions (
+  id uuid primary key default gen_random_uuid(),
+  conversation_id uuid not null references public.conversations(id) on delete cascade,
+  actor_id uuid not null references auth.users(id),
+  action text not null,
+  reason text,
+  details jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.file_asset_metadata (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid references auth.users(id) on delete set null,
+  conversation_id uuid references public.conversations(id) on delete set null,
+  storage_path text not null unique,
+  mime_type text,
+  byte_size bigint not null default 0 check(byte_size >= 0),
+  created_at timestamptz not null default now()
+);
+
+-- Useful indexes for admin moderation queues and dashboard reports.
+create index if not exists reports_status_created_idx on public.reports(status, created_at desc);
+create index if not exists admin_audit_logs_created_idx on public.admin_audit_logs(created_at desc);
+create index if not exists admin_user_actions_target_idx on public.admin_user_actions(target_user_id, created_at desc);
+create index if not exists admin_announcements_status_idx on public.admin_announcements(status, scheduled_at);
+create index if not exists bot_store_status_idx on public.bot_store_listings(status, created_at desc);
+create index if not exists file_asset_created_idx on public.file_asset_metadata(created_at desc);
+
+alter table public.staff_roles enable row level security;
+alter table public.admin_permissions enable row level security;
+alter table public.admin_user_actions enable row level security;
+alter table public.admin_announcements enable row level security;
+alter table public.admin_settings enable row level security;
+alter table public.bot_store_listings enable row level security;
+alter table public.admin_group_actions enable row level security;
+alter table public.file_asset_metadata enable row level security;
+
+-- Do NOT create an owner by inserting a public fixed password or client-side flag.
+-- Bootstrap the first owner through a trusted, one-time server-side process after
+-- confirming the account identity. Never expose the Supabase service_role key.
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/supabase/functions/_shared/cors.ts
+################################################################################
+
+export const corsHeaders = {
+ 'Access-Control-Allow-Origin':'*',
+ 'Access-Control-Allow-Headers':'authorization, x-client-info, apikey, content-type',
+ 'Access-Control-Allow-Methods':'POST, OPTIONS'
+};
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/supabase/functions/admin-action/index.ts
+################################################################################
+
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
+  try {
+    const url = Deno.env.get('SUPABASE_URL')!, anon = Deno.env.get('SUPABASE_ANON_KEY')!, service = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const authHeader = req.headers.get('Authorization'); if (!authHeader) return json({ error: 'Unauthorized' }, 401);
+    const userClient = createClient(url, anon, { global: { headers: { Authorization: authHeader } } });
+    const { data: { user }, error: authError } = await userClient.auth.getUser();
+    if (authError || !user) return json({ error: 'Unauthorized' }, 401);
+    const admin = createClient(url, service);
+    const { data: staff } = await admin.from('staff_roles').select('role').eq('user_id', user.id).maybeSingle();
+    if (!staff || !['owner', 'admin'].includes(staff.role)) return json({ error: 'Forbidden' }, 403);
+    const body = await req.json(); const { action, target_user_id, reason, days } = body;
+    if (!target_user_id || target_user_id === user.id) return json({ error: 'Invalid target user' }, 400);
+    if (staff.role !== 'owner' && ['ban_temp','ban_permanent','unban','verify_grant','verify_revoke','premium_grant','premium_revoke'].includes(action)) return json({ error: 'Owner permission required' }, 403);
+    const valid = ['ban_temp','ban_permanent','unban','verify_grant','verify_revoke','premium_grant','premium_revoke'];
+    if (!valid.includes(action)) return json({ error: 'Unknown action' }, 400);
+    let expires_at: string | null = null;
+    if (action === 'ban_temp') { const n = Number(days); if (![1,3,10,15,30,90,100].includes(n)) return json({ error: 'Invalid ban duration' }, 400); expires_at = new Date(Date.now() + n * 86400000).toISOString(); }
+    if (action === 'ban_temp' || action === 'ban_permanent') {
+      const banDuration = action === 'ban_permanent' ? '876000h' : `${Number(days) * 24}h`;
+      const { error: authBanError } = await admin.auth.admin.updateUserById(target_user_id, { ban_duration: banDuration }); if (authBanError) throw authBanError;
+      const { error } = await admin.from('user_bans').insert({ user_id: target_user_id, issued_by: user.id, reason: String(reason || 'بدون توضیح').slice(0,1000), expires_at }); if (error) throw error;
+    } else if (action === 'unban') {
+      const { error: authUnbanError } = await admin.auth.admin.updateUserById(target_user_id, { ban_duration: 'none' }); if (authUnbanError) throw authUnbanError;
+      const { error } = await admin.from('user_bans').delete().eq('user_id', target_user_id); if (error) throw error;
+    } else {
+      const { data: old } = await admin.from('user_entitlements').select('user_id').eq('user_id', target_user_id).maybeSingle();
+      const values = { user_id: target_user_id, is_verified: action === 'verify_grant' ? true : action === 'verify_revoke' ? false : undefined, is_premium: action === 'premium_grant' ? true : action === 'premium_revoke' ? false : undefined, granted_by: user.id, updated_at: new Date().toISOString() };
+      const patch = Object.fromEntries(Object.entries(values).filter(([,v]) => v !== undefined));
+      const { error } = old ? await admin.from('user_entitlements').update(patch).eq('user_id', target_user_id) : await admin.from('user_entitlements').insert(patch);
+      if (error) throw error;
+    }
+    await admin.from('admin_user_actions').insert({ target_user_id, actor_id: user.id, action, reason: String(reason || '').slice(0,1000), expires_at });
+    await admin.from('admin_audit_logs').insert({ actor_id: user.id, action, target_user_id, details: { reason: reason || null, days: days || null } });
+    return json({ ok: true, action, target_user_id, expires_at });
+  } catch (e) { return json({ error: e?.message || 'Server error' }, 500); }
+});
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/supabase/functions/admin-console/index.ts
+################################################################################
+
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { corsHeaders } from '../_shared/cors.ts';
+const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...corsHeaders,'Content-Type':'application/json'}});
+Deno.serve(async(req)=>{
+ if(req.method==='OPTIONS') return new Response('ok',{headers:corsHeaders});
+ try {
+  const auth=req.headers.get('Authorization'); if(!auth) return json({error:'Unauthorized'},401);
+  const url=Deno.env.get('SUPABASE_URL')!, anon=Deno.env.get('SUPABASE_ANON_KEY')!, service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+  const userClient=createClient(url,anon,{global:{headers:{Authorization:auth}}});
+  const {data:{user},error:ue}=await userClient.auth.getUser(); if(ue||!user) return json({error:'Unauthorized'},401);
+  const db=createClient(url,service);
+  const {data:staff}=await db.from('staff_roles').select('role').eq('user_id',user.id).maybeSingle();
+  if(!staff) return json({error:'Forbidden'},403);
+  const body=await req.json(); const op=String(body.op||''); const isOwner=staff.role==='owner';
+  const ownerOnly=['set_role','delete_user','set_setting','create_invite','revoke_invite','send_broadcast','review_bot'];
+  if(ownerOnly.includes(op)&&!isOwner) return json({error:'Owner permission required'},403);
+  let result:any=null;
+  switch(op){
+   case 'list_staff': { const {data,error}=await db.from('staff_roles').select('user_id,role,granted_by,created_at').order('created_at',{ascending:false}); if(error) throw error; result=data; break; }
+   case 'list_users': {
+    const page=Math.max(1,Number(body.page||1)), per=Math.min(50,Math.max(1,Number(body.per_page||25)));
+    const {data,error}=await db.auth.admin.listUsers({page,perPage:per}); if(error) throw error;
+    result=(data.users||[]).map(u=>({id:u.id,email:u.email,created_at:u.created_at,last_sign_in_at:u.last_sign_in_at,email_confirmed_at:u.email_confirmed_at})); break;
+   }
+   case 'set_role': {
+    const uid=String(body.user_id||''), role=String(body.role||''); if(!uid||!['admin','moderator'].includes(role)) throw new Error('Invalid user_id or role');
+    const {error}=await db.from('staff_roles').upsert({user_id:uid,role,granted_by:user.id}); if(error) throw error;
+    result={ok:true}; break;
+   }
+   case 'remove_role': { if(!body.user_id) throw new Error('user_id required'); const {error}=await db.from('staff_roles').delete().eq('user_id',body.user_id).neq('role','owner'); if(error) throw error; result={ok:true}; break; }
+   case 'delete_user': {
+    if(!isOwner) return json({error:'Owner permission required'},403);
+    const uid=String(body.user_id||'');
+    if(!uid||uid===user.id||body.confirmation!=='DELETE USER') throw new Error('Confirmation required; cannot delete self');
+    const {data:target,error:te}=await db.from('staff_roles').select('role').eq('user_id',uid).maybeSingle();
+    if(te) throw te;
+    if(target?.role==='owner') throw new Error('Owner account cannot be deleted from this panel');
+    const {error:ae}=await db.from('admin_audit_logs').insert({actor_id:user.id,action:'admin_console:delete_user',details:{target_user_id:uid}});
+    if(ae) throw ae;
+    const {error}=await db.auth.admin.deleteUser(uid);
+    if(error) throw error;
+    result={ok:true};
+    break;
+   }
+   case 'list_groups': { const {data,error}=await db.from('conversations').select('id,kind,title,description,created_by,created_at').in('kind',['group','channel']).order('created_at',{ascending:false}).limit(100); if(error) throw error; result=data; break; }
+   case 'group_action': { if(staff.role==='moderator') return json({error:'Admin permission required'},403); const {data:conv,error:ce}=await db.from('conversations').select('id,created_by').eq('id',body.conversation_id).maybeSingle(); if(ce||!conv) throw new Error('Conversation not found'); const uid=String(body.user_id||''); if(!uid) throw new Error('user_id required'); if(body.action==='add'){const {error}=await db.from('conversation_members').upsert({conversation_id:conv.id,user_id:uid,role:'member'});if(error)throw error;} else if(body.action==='remove'){if(uid===conv.created_by)throw new Error('Cannot remove conversation creator');const {error}=await db.from('conversation_members').delete().eq('conversation_id',conv.id).eq('user_id',uid);if(error)throw error;} else if(body.action==='rename'){const {error}=await db.from('conversations').update({title:String(body.title||'').slice(0,100),description:String(body.description||'').slice(0,2000)}).eq('id',conv.id);if(error)throw error;} else if(body.action==='promote'||body.action==='demote'){const {error}=await db.from('conversation_members').update({role:body.action==='promote'?'admin':'member'}).eq('conversation_id',conv.id).eq('user_id',uid);if(error)throw error;} else throw new Error('Unsupported group action'); await db.from('admin_group_actions').insert({conversation_id:conv.id,actor_id:user.id,action:body.action,details:{user_id:uid}}); result={ok:true}; break; }
+   case 'list_bots': { const {data,error}=await db.from('bots').select('id,owner_id,username,display_name,is_active,created_at').order('created_at',{ascending:false}).limit(100); if(error) throw error; result=data; break; }
+   case 'list_bot_listings': { const {data,error}=await db.from('bot_store_listings').select('id,bot_id,status,category,submitted_by,created_at').order('created_at',{ascending:false}).limit(100); if(error) throw error; result=data; break; }
+   case 'review_bot': { const {error}=await db.from('bot_store_listings').update({status:body.status,reviewed_by:user.id,reviewed_at:new Date().toISOString()}).eq('id',body.id); if(error) throw error; result={ok:true}; break; }
+   case 'list_reports': { const {data,error}=await db.from('reports').select('*').order('created_at',{ascending:false}).limit(100); if(error) throw error; result=data; break; }
+   case 'update_report': { const {error}=await db.from('reports').update({status:body.status}).eq('id',body.id); if(error) throw error; result={ok:true}; break; }
+   case 'create_invite': { const code=String(body.code||crypto.randomUUID().replaceAll('-','').slice(0,10)).toUpperCase(); const {data,error}=await db.from('invite_codes').insert({code,created_by:user.id,max_uses:Math.max(1,Number(body.max_uses||1)),expires_at:body.expires_at||null}).select().single(); if(error) throw error; result=data; break; }
+   case 'list_invites': { const {data,error}=await db.from('invite_codes').select('*').order('created_at',{ascending:false}).limit(100); if(error) throw error; result=data; break; }
+   case 'revoke_invite': { const {error}=await db.from('invite_codes').delete().eq('code',body.code); if(error) throw error; result={ok:true}; break; }
+   case 'send_broadcast': {
+    const title=String(body.title||'اطلاعیه ARAD CHAT'), message=String(body.message||''); if(!message.trim()) throw new Error('Message required');
+    const {data:users,error}=await db.from('profiles').select('id'); if(error) throw error;
+    const rows=(users||[]).map(x=>({user_id:x.id,title,body:message}));
+    for(let i=0;i<rows.length;i+=500){const {error:e}=await db.from('notifications').insert(rows.slice(i,i+500));if(e) throw e;}
+    const {error:e}=await db.from('admin_announcements').insert({created_by:user.id,title,body:message,audience:'all',status:'sent',sent_at:new Date().toISOString()}); if(e) throw e;
+    result={delivered_records:rows.length}; break;
+   }
+   case 'stats': {
+    const tables=['profiles','messages','conversations','file_asset_metadata','bots','reports']; const counts:any={};
+    for(const t of tables){const {count,error}=await db.from(t).select('*',{count:'exact',head:true}); if(error) throw error; counts[t]=count||0;}
+    const {data:files}=await db.from('file_asset_metadata').select('byte_size'); counts.storage_bytes=(files||[]).reduce((a,x)=>a+Number(x.byte_size||0),0); result=counts; break;
+   }
+   case 'audit': { const {data,error}=await db.from('admin_audit_logs').select('*').order('created_at',{ascending:false}).limit(100); if(error) throw error; result=data; break; }
+   case 'get_settings': { const {data,error}=await db.from('admin_settings').select('*').order('key'); if(error) throw error; result=data; break; }
+   case 'set_setting': { const {error}=await db.from('admin_settings').upsert({key:String(body.key),value:body.value,updated_by:user.id,updated_at:new Date().toISOString()}); if(error) throw error; result={ok:true}; break; }
+   default: return json({error:'Unknown operation'},400);
+  }
+  await db.from('admin_audit_logs').insert({actor_id:user.id,action:`admin_console:${op}`,details:{op,meta:body.audit_meta||{}}});
+  return json({data:result});
+ } catch(e) { return json({error:e instanceof Error?e.message:String(e)},400); }
+});
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/supabase/functions/admin-dashboard/index.ts
+################################################################################
+
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,'Content-Type':'application/json'}});
+  try {
+    const url=Deno.env.get('SUPABASE_URL')!, anon=Deno.env.get('SUPABASE_ANON_KEY')!, service=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const authorization=req.headers.get('Authorization'); if(!authorization)return json({error:'Unauthorized'},401);
+    const userClient=createClient(url,anon,{global:{headers:{Authorization:authorization}}});
+    const {data:{user},error:authError}=await userClient.auth.getUser(); if(authError||!user)return json({error:'Unauthorized'},401);
+    const admin=createClient(url,service);
+    const {data:staff}=await admin.from('staff_roles').select('role').eq('user_id',user.id).maybeSingle();
+    if(!staff||!['owner','admin'].includes(staff.role))return json({error:'Forbidden'},403);
+    const [users,messages,groups,channels,files,reports,admins]=await Promise.all([
+      admin.from('profiles').select('id',{count:'exact',head:true}),
+      admin.from('messages').select('id',{count:'exact',head:true}),
+      admin.from('conversations').select('id',{count:'exact',head:true}).eq('kind','group'),
+      admin.from('conversations').select('id',{count:'exact',head:true}).eq('kind','channel'),
+      admin.from('file_asset_metadata').select('byte_size',{count:'exact'}),
+      admin.from('reports').select('id,reporter_id,target_user_id,target_conversation_id,reason,status,created_at').eq('status','open').order('created_at',{ascending:false}).limit(30),
+      admin.from('staff_roles').select('user_id,role,created_at').order('created_at',{ascending:false}).limit(100)
+    ]);
+    const bytes=(files.data||[]).reduce((n,x)=>n+Number(x.byte_size||0),0);
+    return json({stats:{users:users.count||0,messages:messages.count||0,groups:groups.count||0,channels:channels.count||0,file_records:files.count||0,file_bytes:bytes},reports:reports.data||[],staff:staff.role==='owner'?(admins.data||[]):[],role:staff.role});
+  } catch(e) { return json({error:e?.message||'Server error'},500); }
+});
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/supabase/functions/scheduled-dispatch/index.ts
+################################################################################
+
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { corsHeaders } from '../_shared/cors.ts';
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
+  const secret = Deno.env.get('SCHEDULER_SECRET');
+  if (!secret || req.headers.get('x-scheduler-secret') !== secret) return new Response('Unauthorized', { status: 401, headers: corsHeaders });
+  const url = Deno.env.get('SUPABASE_URL')!, key = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+  const db = createClient(url, key);
+  const { data: due, error } = await db.from('scheduled_messages').select('*').is('sent_at', null).lte('send_at', new Date().toISOString()).order('send_at').limit(100);
+  if (error) return Response.json({ error: error.message }, { status: 500, headers: corsHeaders });
+  let sent = 0, skipped = 0;
+  for (const item of due || []) {
+    const { data: member } = await db.from('conversation_members').select('user_id').eq('conversation_id', item.conversation_id).eq('user_id', item.sender_id).maybeSingle();
+    if (member) {
+      const { error: insertError } = await db.from('messages').insert({ conversation_id: item.conversation_id, sender_id: item.sender_id, body: item.body });
+      if (insertError) continue;
+      sent++;
+    } else skipped++;
+    await db.from('scheduled_messages').update({ sent_at: new Date().toISOString() }).eq('id', item.id).is('sent_at', null);
+  }
+  return Response.json({ sent, skipped, checked: due?.length || 0 }, { headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+});
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/supabase/migrations/001_signup_security.sql
+################################################################################
+
+-- Run after schema.sql. Auth users are unique by email in Supabase Auth.
+-- This migration adds case-insensitive unique usernames and verified-email guard.
+create unique index if not exists profiles_username_lower_uidx on public.profiles (lower(username));
+
+create or replace function public.require_verified_email_for_profile()
+returns trigger language plpgsql security definer set search_path = public, auth as $$
+declare confirmed_at timestamptz;
+begin
+  select email_confirmed_at into confirmed_at from auth.users where id = new.id;
+  if confirmed_at is null then
+    raise exception 'Email must be verified before profile creation';
+  end if;
+  new.username := lower(regexp_replace(new.username, '^@', ''));
+  if new.username !~ '^[a-z0-9_]{3,24}$' then
+    raise exception 'Username must be 3-24 characters: a-z, 0-9, underscore';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists profiles_verified_email_guard on public.profiles;
+create trigger profiles_verified_email_guard before insert or update of username on public.profiles
+for each row execute function public.require_verified_email_for_profile();
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/supabase/migrations/002_free_features.sql
+################################################################################
+
+-- ARAD CHAT: free-tier feature expansion. Run after all previous SQL files.
+create extension if not exists pgcrypto;
+
+alter table public.messages add column if not exists reply_to uuid references public.messages(id) on delete set null;
+alter table public.messages add column if not exists forwarded_from uuid references public.messages(id) on delete set null;
+alter table public.messages add column if not exists edited_at timestamptz;
+alter table public.messages add column if not exists deleted_at timestamptz;
+alter table public.messages add column if not exists attachment_path text;
+alter table public.messages add column if not exists attachment_name text;
+alter table public.messages add column if not exists attachment_mime text;
+alter table public.messages add column if not exists message_type text not null default 'text';
+alter table public.conversation_members add column if not exists is_archived boolean not null default false;
+alter table public.conversation_members add column if not exists is_pinned boolean not null default false;
+alter table public.conversations add column if not exists description text not null default '';
+alter table public.conversations add column if not exists photo_url text;
+
+create table if not exists public.contact_requests (
+  id uuid primary key default gen_random_uuid(), sender_id uuid not null references auth.users(id) on delete cascade,
+  receiver_id uuid not null references auth.users(id) on delete cascade,
+  status text not null default 'pending' check(status in ('pending','accepted','rejected')),
+  created_at timestamptz not null default now(), unique(sender_id,receiver_id), check(sender_id <> receiver_id)
+);
+create table if not exists public.conversation_reads (
+  conversation_id uuid not null references public.conversations(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  last_read_at timestamptz not null default now(), primary key(conversation_id,user_id)
+);
+create table if not exists public.story_views (
+  story_id uuid not null references public.stories(id) on delete cascade,
+  viewer_id uuid not null references auth.users(id) on delete cascade,
+  viewed_at timestamptz not null default now(), primary key(story_id,viewer_id)
+);
+create table if not exists public.poll_options (
+  poll_id uuid not null references public.polls(id) on delete cascade,
+  option_index int not null,
+  option_text text not null,
+  primary key(poll_id,option_index)
+);
+create table if not exists public.user_blocks (
+  blocker_id uuid not null references auth.users(id) on delete cascade,
+  blocked_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(), primary key(blocker_id,blocked_id), check(blocker_id <> blocked_id)
+);
+
+-- RLS: users can only mutate their own contact/settings/story data.
+alter table public.contacts enable row level security;
+drop policy if exists contacts_read_own on public.contacts;
+create policy contacts_read_own on public.contacts for select to authenticated using(owner_id=auth.uid());
+drop policy if exists contacts_insert_own on public.contacts;
+create policy contacts_insert_own on public.contacts for insert to authenticated with check(owner_id=auth.uid() and contact_id<>auth.uid());
+drop policy if exists contacts_delete_own on public.contacts;
+create policy contacts_delete_own on public.contacts for delete to authenticated using(owner_id=auth.uid());
+
+alter table public.message_reactions enable row level security;
+drop policy if exists reactions_read_members on public.message_reactions;
+create policy reactions_read_members on public.message_reactions for select to authenticated using(exists(select 1 from public.messages x join public.conversation_members cm on cm.conversation_id=x.conversation_id where x.id=message_id and cm.user_id=auth.uid()));
+drop policy if exists reactions_insert_self on public.message_reactions;
+create policy reactions_insert_self on public.message_reactions for insert to authenticated with check(user_id=auth.uid() and exists(select 1 from public.messages x join public.conversation_members cm on cm.conversation_id=x.conversation_id where x.id=message_id and cm.user_id=auth.uid()));
+drop policy if exists reactions_delete_self on public.message_reactions;
+create policy reactions_delete_self on public.message_reactions for delete to authenticated using(user_id=auth.uid());
+
+alter table public.saved_messages enable row level security;
+drop policy if exists saved_read_self on public.saved_messages;
+create policy saved_read_self on public.saved_messages for select to authenticated using(user_id=auth.uid());
+drop policy if exists saved_insert_self on public.saved_messages;
+create policy saved_insert_self on public.saved_messages for insert to authenticated with check(user_id=auth.uid() and exists(select 1 from public.messages x join public.conversation_members cm on cm.conversation_id=x.conversation_id where x.id=message_id and cm.user_id=auth.uid()));
+drop policy if exists saved_delete_self on public.saved_messages;
+create policy saved_delete_self on public.saved_messages for delete to authenticated using(user_id=auth.uid());
+
+alter table public.message_pins enable row level security;
+drop policy if exists pins_read_members on public.message_pins;
+create policy pins_read_members on public.message_pins for select to authenticated using(exists(select 1 from public.conversation_members cm where cm.conversation_id=conversation_id and cm.user_id=auth.uid()));
+drop policy if exists pins_insert_members on public.message_pins;
+create policy pins_insert_members on public.message_pins for insert to authenticated with check(pinned_by=auth.uid() and exists(select 1 from public.conversation_members cm where cm.conversation_id=conversation_id and cm.user_id=auth.uid()));
+drop policy if exists pins_delete_self on public.message_pins;
+create policy pins_delete_self on public.message_pins for delete to authenticated using(pinned_by=auth.uid());
+
+alter table public.stories enable row level security;
+drop policy if exists stories_read_auth on public.stories;
+create policy stories_read_auth on public.stories for select to authenticated using(expires_at>now());
+drop policy if exists stories_insert_self on public.stories;
+create policy stories_insert_self on public.stories for insert to authenticated with check(user_id=auth.uid());
+drop policy if exists stories_delete_self on public.stories;
+create policy stories_delete_self on public.stories for delete to authenticated using(user_id=auth.uid());
+
+alter table public.polls enable row level security;
+drop policy if exists polls_read_members on public.polls;
+create policy polls_read_members on public.polls for select to authenticated using(exists(select 1 from public.conversation_members cm where cm.conversation_id=conversation_id and cm.user_id=auth.uid()));
+drop policy if exists polls_insert_members on public.polls;
+create policy polls_insert_members on public.polls for insert to authenticated with check(created_by=auth.uid() and exists(select 1 from public.conversation_members cm where cm.conversation_id=conversation_id and cm.user_id=auth.uid()));
+alter table public.poll_votes enable row level security;
+drop policy if exists votes_read_members on public.poll_votes;
+create policy votes_read_members on public.poll_votes for select to authenticated using(exists(select 1 from public.polls p join public.conversation_members cm on cm.conversation_id=p.conversation_id where p.id=poll_id and cm.user_id=auth.uid()));
+drop policy if exists votes_insert_self on public.poll_votes;
+create policy votes_insert_self on public.poll_votes for insert to authenticated with check(user_id=auth.uid() and exists(select 1 from public.polls p join public.conversation_members cm on cm.conversation_id=p.conversation_id where p.id=poll_id and cm.user_id=auth.uid()));
+
+alter table public.scheduled_messages enable row level security;
+drop policy if exists scheduled_read_self on public.scheduled_messages;
+create policy scheduled_read_self on public.scheduled_messages for select to authenticated using(sender_id=auth.uid());
+drop policy if exists scheduled_insert_self on public.scheduled_messages;
+create policy scheduled_insert_self on public.scheduled_messages for insert to authenticated with check(sender_id=auth.uid() and exists(select 1 from public.conversation_members cm where cm.conversation_id=conversation_id and cm.user_id=auth.uid()));
+drop policy if exists scheduled_delete_self on public.scheduled_messages;
+create policy scheduled_delete_self on public.scheduled_messages for delete to authenticated using(sender_id=auth.uid());
+
+alter table public.reports enable row level security;
+drop policy if exists reports_insert_self on public.reports;
+create policy reports_insert_self on public.reports for insert to authenticated with check(reporter_id=auth.uid());
+
+alter table public.user_settings enable row level security;
+drop policy if exists settings_read_self on public.user_settings;
+create policy settings_read_self on public.user_settings for select to authenticated using(user_id=auth.uid());
+drop policy if exists settings_write_self on public.user_settings;
+create policy settings_write_self on public.user_settings for all to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
+
+alter table public.user_blocks enable row level security;
+drop policy if exists blocks_self on public.user_blocks;
+create policy blocks_self on public.user_blocks for all to authenticated using(blocker_id=auth.uid()) with check(blocker_id=auth.uid() and blocked_id<>auth.uid());
+
+-- Storage bucket. Files are private; path convention: <auth.uid()>/<conversation-id>/<filename>.
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values('arad-media','arad-media',false,52428800,array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm','audio/webm','audio/ogg','audio/mpeg','audio/mp4','application/pdf','text/plain','application/zip'])
+on conflict(id) do update set public=false, file_size_limit=52428800, allowed_mime_types=excluded.allowed_mime_types;
+drop policy if exists arad_media_upload_own on storage.objects;
+create policy arad_media_upload_own on storage.objects for insert to authenticated with check(bucket_id='arad-media' and (storage.foldername(name))[1]=auth.uid()::text);
+drop policy if exists arad_media_read_auth on storage.objects;
+create policy arad_media_read_auth on storage.objects for select to authenticated using(bucket_id='arad-media' and (storage.foldername(name))[1]=auth.uid()::text);
+drop policy if exists arad_media_delete_own on storage.objects;
+create policy arad_media_delete_own on storage.objects for delete to authenticated using(bucket_id='arad-media' and (storage.foldername(name))[1]=auth.uid()::text);
+
+create index if not exists contacts_owner_idx on public.contacts(owner_id);
+create index if not exists stories_expiry_idx on public.stories(expires_at);
+create index if not exists reactions_message_idx on public.message_reactions(message_id);
+create index if not exists polls_conversation_idx on public.polls(conversation_id,created_at desc);
+
+-- Note: push, WebRTC TURN, scheduled workers, automatic expiry and bot sandboxing need external runtime/configuration.
+-- Message editing/deletion and per-user conversation preferences.
+drop policy if exists messages_update_own on public.messages;
+create policy messages_update_own on public.messages for update to authenticated using(sender_id=auth.uid()) with check(sender_id=auth.uid());
+drop policy if exists messages_delete_own on public.messages;
+create policy messages_delete_own on public.messages for delete to authenticated using(sender_id=auth.uid());
+drop policy if exists members_update_self on public.conversation_members;
+create policy members_update_self on public.conversation_members for update to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
+
+-- Conversation creators can manage title/description; actual member-role moderation should use a trusted function.
+drop policy if exists conversations_update_creator on public.conversations;
+create policy conversations_update_creator on public.conversations for update to authenticated using(created_by=auth.uid()) with check(created_by=auth.uid());
+-- Allow recipients in the same conversation to download private attachments.
+drop policy if exists arad_media_read_auth on storage.objects;
+create policy arad_media_read_auth on storage.objects for select to authenticated
+using(bucket_id='arad-media' and (
+  (storage.foldername(name))[1]=auth.uid()::text
+  or (coalesce((storage.foldername(name))[2],'') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' and exists(select 1 from public.conversation_members cm where cm.conversation_id=((storage.foldername(name))[2])::uuid and cm.user_id=auth.uid()))
+));
+alter table public.story_views enable row level security;
+drop policy if exists story_views_insert_self on public.story_views;
+create policy story_views_insert_self on public.story_views for insert to authenticated with check(viewer_id=auth.uid());
+drop policy if exists story_views_read_story_owner on public.story_views;
+create policy story_views_read_story_owner on public.story_views for select to authenticated using(exists(select 1 from public.stories s where s.id=story_id and (s.user_id=auth.uid() or s.expires_at>now())));
+
+drop policy if exists staff_roles_read_self on public.staff_roles;
+create policy staff_roles_read_self on public.staff_roles for select to authenticated using(user_id=auth.uid());
+
+drop policy if exists arad_media_read_auth on storage.objects;
+create policy arad_media_read_auth on storage.objects for select to authenticated
+using(bucket_id='arad-media' and (
+  (storage.foldername(name))[1]=auth.uid()::text
+  or exists(select 1 from public.stories s where s.media_path=name and s.expires_at>now())
+  or (coalesce((storage.foldername(name))[2],'') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' and exists(select 1 from public.conversation_members cm where cm.conversation_id=((storage.foldername(name))[2])::uuid and cm.user_id=auth.uid()))
+));
+alter table public.messages add column if not exists expires_at timestamptz;
+drop policy if exists "members read messages" on public.messages;
+create policy "members read messages" on public.messages for select to authenticated
+using(exists(select 1 from public.conversation_members m where m.conversation_id=conversation_id and m.user_id=auth.uid()) and (expires_at is null or expires_at>now()));
+alter table public.disappearing_settings enable row level security;
+drop policy if exists disappearing_member_access on public.disappearing_settings;
+create policy disappearing_member_access on public.disappearing_settings for all to authenticated
+using(exists(select 1 from public.conversation_members cm where cm.conversation_id=conversation_id and cm.user_id=auth.uid()))
+with check(changed_by=auth.uid() and exists(select 1 from public.conversation_members cm where cm.conversation_id=conversation_id and cm.user_id=auth.uid()));
+
+drop policy if exists scheduled_update_self on public.scheduled_messages;
+create policy scheduled_update_self on public.scheduled_messages for update to authenticated using(sender_id=auth.uid()) with check(sender_id=auth.uid());
+drop policy if exists reactions_update_self on public.message_reactions;
+create policy reactions_update_self on public.message_reactions for update to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
+drop policy if exists pins_update_self on public.message_pins;
+create policy pins_update_self on public.message_pins for update to authenticated using(pinned_by=auth.uid()) with check(pinned_by=auth.uid());
+drop policy if exists story_views_update_self on public.story_views;
+create policy story_views_update_self on public.story_views for update to authenticated using(viewer_id=auth.uid()) with check(viewer_id=auth.uid());
+drop policy if exists votes_update_self on public.poll_votes;
+create policy votes_update_self on public.poll_votes for update to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
+alter table public.devices enable row level security;
+drop policy if exists devices_self_access on public.devices;
+create policy devices_self_access on public.devices for all to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/supabase/migrations/003_free_fixes.sql
+################################################################################
+
+-- ARAD CHAT v0.3 free-tier fixes. Run after migrations 001 and 002.
+-- Prevent users from changing their own membership role through a broad UPDATE policy.
+drop policy if exists members_update_self on public.conversation_members;
+
+create or replace function public.set_conversation_preference(
+  p_conversation_id uuid,
+  p_field text,
+  p_value boolean
+) returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is null then
+    raise exception 'authentication required';
+  end if;
+  if not exists (
+    select 1 from public.conversation_members cm
+    where cm.conversation_id = p_conversation_id and cm.user_id = auth.uid()
+  ) then
+    raise exception 'not a conversation member';
+  end if;
+  if p_field = 'is_archived' then
+    update public.conversation_members
+      set is_archived = p_value
+      where conversation_id = p_conversation_id and user_id = auth.uid();
+  elsif p_field = 'is_pinned' then
+    update public.conversation_members
+      set is_pinned = p_value
+      where conversation_id = p_conversation_id and user_id = auth.uid();
+  else
+    raise exception 'unsupported preference';
+  end if;
+end;
+$$;
+revoke all on function public.set_conversation_preference(uuid,text,boolean) from public;
+grant execute on function public.set_conversation_preference(uuid,text,boolean) to authenticated;
+
+-- Reports can identify the conversation being reported without exposing reports to clients.
+alter table public.reports add column if not exists target_conversation_id uuid references public.conversations(id) on delete set null;
+
+-- Ensure messages are in the Realtime publication when it exists.
+do $$
+begin
+  if exists(select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='messages') then
+    alter publication supabase_realtime add table public.messages;
+  end if;
+end $$;
+
+create index if not exists messages_expiry_idx on public.messages(expires_at) where expires_at is not null;
+create index if not exists conversations_kind_created_idx on public.conversations(kind, created_at desc);
+
+-- Let users add metadata only for their own uploaded objects; admin dashboards read via service role.
+drop policy if exists file_asset_metadata_insert_owner on public.file_asset_metadata;
+create policy file_asset_metadata_insert_owner on public.file_asset_metadata
+for insert to authenticated with check (
+  owner_id = auth.uid()
+  and exists (
+    select 1 from storage.objects o
+    where o.bucket_id = 'arad-media' and o.name = storage_path
+      and (storage.foldername(o.name))[1] = auth.uid()::text
+  )
+  and (conversation_id is null or exists (
+    select 1 from public.conversation_members cm
+    where cm.conversation_id = file_asset_metadata.conversation_id and cm.user_id = auth.uid()
+  ))
+);
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/supabase/migrations/004_devices_calls_groups_scheduler.sql
+################################################################################
+
+-- ARAD CHAT v0.4: device inventory, group/channel controls, WebRTC signaling, server scheduler.
+create extension if not exists pgcrypto;
+
+-- App device inventory (not a raw Supabase Auth refresh-token/session dump).
+alter table public.devices add column if not exists device_key text;
+alter table public.devices add column if not exists user_agent text;
+alter table public.devices add column if not exists platform text;
+alter table public.devices add column if not exists is_current boolean not null default false;
+create unique index if not exists devices_user_device_key_uq on public.devices(user_id,device_key);
+alter table public.devices enable row level security;
+drop policy if exists devices_self_access on public.devices;
+create policy devices_self_read on public.devices for select to authenticated using(user_id=auth.uid());
+create policy devices_self_insert on public.devices for insert to authenticated with check(user_id=auth.uid());
+create policy devices_self_update on public.devices for update to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
+create policy devices_self_delete on public.devices for delete to authenticated using(user_id=auth.uid());
+
+-- A call room holds SDP; ICE candidates are separate rows. Realtime must be enabled for both tables.
+create table if not exists public.call_sessions (
+ id uuid primary key default gen_random_uuid(),
+ conversation_id uuid not null references public.conversations(id) on delete cascade,
+ caller_id uuid not null references auth.users(id) on delete cascade,
+ callee_id uuid not null references auth.users(id) on delete cascade,
+ call_type text not null check(call_type in ('audio','video')),
+ offer jsonb,
+ answer jsonb,
+ status text not null default 'ringing' check(status in ('ringing','accepted','rejected','ended','missed')),
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now(),
+ check(caller_id<>callee_id)
+);
+create table if not exists public.call_ice_candidates (
+ id uuid primary key default gen_random_uuid(),
+ call_id uuid not null references public.call_sessions(id) on delete cascade,
+ sender_id uuid not null references auth.users(id) on delete cascade,
+ candidate jsonb not null,
+ created_at timestamptz not null default now()
+);
+alter table public.call_sessions enable row level security;
+alter table public.call_ice_candidates enable row level security;
+create policy call_sessions_member_read on public.call_sessions for select to authenticated using(
+ exists(select 1 from public.conversation_members cm where cm.conversation_id=call_sessions.conversation_id and cm.user_id=auth.uid())
+);
+create policy call_sessions_member_create on public.call_sessions for insert to authenticated with check(
+ caller_id=auth.uid() and exists(select 1 from public.conversation_members cm where cm.conversation_id=call_sessions.conversation_id and cm.user_id=auth.uid()) and exists(select 1 from public.conversation_members cm where cm.conversation_id=call_sessions.conversation_id and cm.user_id=callee_id)
+);
+create policy call_sessions_participant_update on public.call_sessions for update to authenticated using(auth.uid() in (caller_id,callee_id)) with check(auth.uid() in (caller_id,callee_id));
+create policy call_ice_read_participant on public.call_ice_candidates for select to authenticated using(exists(select 1 from public.call_sessions c where c.id=call_id and auth.uid() in(c.caller_id,c.callee_id)));
+create policy call_ice_insert_participant on public.call_ice_candidates for insert to authenticated with check(sender_id=auth.uid() and exists(select 1 from public.call_sessions c where c.id=call_id and auth.uid() in(c.caller_id,c.callee_id)));
+
+do $$ begin
+ if exists(select 1 from pg_publication where pubname='supabase_realtime') then
+  if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='call_sessions') then alter publication supabase_realtime add table public.call_sessions; end if;
+  if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='call_ice_candidates') then alter publication supabase_realtime add table public.call_ice_candidates; end if;
+ end if;
+end $$;
+
+-- Membership and metadata changes are server-checked by SECURITY DEFINER RPCs.
+create or replace function public.manage_conversation_member(p_conversation_id uuid,p_user_id uuid,p_action text)
+returns void language plpgsql security definer set search_path=public as $$
+declare v_kind text; v_role text; v_owner uuid;
+begin
+ if auth.uid() is null then raise exception 'authentication required'; end if;
+ select c.kind,c.created_by,cm.role into v_kind,v_owner,v_role from conversations c left join conversation_members cm on cm.conversation_id=c.id and cm.user_id=auth.uid() where c.id=p_conversation_id;
+ if not found then raise exception 'conversation not found'; end if;
+ if auth.uid()<>v_owner and coalesce(v_role,'') not in ('owner','admin') then raise exception 'admin permission required'; end if;
+ if p_action='add' then
+  insert into conversation_members(conversation_id,user_id,role) values(p_conversation_id,p_user_id,'member') on conflict do nothing;
+ elsif p_action='remove' then
+  if p_user_id=v_owner then raise exception 'cannot remove creator'; end if;
+  delete from conversation_members where conversation_id=p_conversation_id and user_id=p_user_id;
+ elsif p_action='promote' then
+  update conversation_members set role='admin' where conversation_id=p_conversation_id and user_id=p_user_id;
+ elsif p_action='demote' then
+  update conversation_members set role='member' where conversation_id=p_conversation_id and user_id=p_user_id;
+ else raise exception 'unsupported action'; end if;
+ insert into admin_group_actions(conversation_id,actor_id,action,details) values(p_conversation_id,auth.uid(),p_action,jsonb_build_object('user_id',p_user_id));
+end $$;
+revoke all on function public.manage_conversation_member(uuid,uuid,text) from public;
+grant execute on function public.manage_conversation_member(uuid,uuid,text) to authenticated;
+
+create or replace function public.update_conversation_details(p_conversation_id uuid,p_title text,p_description text)
+returns void language plpgsql security definer set search_path=public as $$
+declare v_owner uuid; v_role text;
+begin
+ select created_by into v_owner from conversations where id=p_conversation_id;
+ select role into v_role from conversation_members where conversation_id=p_conversation_id and user_id=auth.uid();
+ if auth.uid() is null or (auth.uid()<>v_owner and coalesce(v_role,'') not in ('owner','admin')) then raise exception 'admin permission required'; end if;
+ update conversations set title=left(coalesce(p_title,''),100),description=left(coalesce(p_description,''),2000) where id=p_conversation_id;
+end $$;
+revoke all on function public.update_conversation_details(uuid,text,text) from public;
+grant execute on function public.update_conversation_details(uuid,text,text) to authenticated;
+
+-- Only group/channel owner/admin can post in a channel; all group members can post in groups.
+drop policy if exists "members send messages" on public.messages;
+create policy "members send messages" on public.messages for insert to authenticated with check(
+ sender_id=auth.uid() and exists(
+  select 1 from public.conversation_members cm join public.conversations c on c.id=cm.conversation_id
+  where cm.conversation_id=messages.conversation_id and cm.user_id=auth.uid()
+  and (c.kind<>'channel' or cm.role in ('owner','admin') or c.created_by=auth.uid())
+ )
+);
+
+-- Server-side scheduled dispatch. pg_cron executes every minute, even when browsers are closed.
+create or replace function public.dispatch_scheduled_messages()
+returns integer language plpgsql security definer set search_path=public as $$
+declare item record; n integer:=0;
+begin
+ for item in
+  select sm.* from scheduled_messages sm
+  where sm.sent_at is null and sm.send_at<=now()
+  order by sm.send_at
+  for update skip locked limit 100
+ loop
+  if exists(select 1 from conversation_members cm where cm.conversation_id=item.conversation_id and cm.user_id=item.sender_id) then
+   insert into messages(conversation_id,sender_id,body) values(item.conversation_id,item.sender_id,item.body);
+   update scheduled_messages set sent_at=now() where id=item.id;
+   n:=n+1;
+  else
+   update scheduled_messages set sent_at=now() where id=item.id;
+  end if;
+ end loop;
+ return n;
+end $$;
+revoke all on function public.dispatch_scheduled_messages() from public,anon,authenticated;
+
+-- Optional extension: if pg_cron is available on this Supabase project, schedule it automatically.
+do $$ begin
+ create extension if not exists pg_cron with schema pg_catalog;
+ if exists(select 1 from pg_extension where extname='pg_cron') then
+  perform cron.unschedule(jobid) from cron.job where jobname='arad-chat-scheduled-dispatch';
+  perform cron.schedule('arad-chat-scheduled-dispatch','* * * * *','select public.dispatch_scheduled_messages();');
+ end if;
+exception when others then
+ raise notice 'pg_cron unavailable; deploy scheduled-dispatch Edge Function and configure Supabase Cron instead. Detail: %',sqlerrm;
+end $$;
+
+create index if not exists scheduled_due_idx on public.scheduled_messages(send_at) where sent_at is null;
+create index if not exists call_sessions_callee_idx on public.call_sessions(callee_id,status,created_at desc);
+
+-- Lock call participant identity and restrict who can transition a call.
+create or replace function public.guard_call_session_update()
+returns trigger language plpgsql security invoker set search_path=public as $$
+begin
+ if new.conversation_id<>old.conversation_id or new.caller_id<>old.caller_id or new.callee_id<>old.callee_id or new.call_type<>old.call_type or new.offer is distinct from old.offer then
+  raise exception 'call identity and offer are immutable';
+ end if;
+ if auth.uid()=old.caller_id then
+  if new.answer is distinct from old.answer or new.status not in ('ended') then raise exception 'caller may only end the call'; end if;
+ elsif auth.uid()=old.callee_id then
+  if new.answer is distinct from old.answer and old.answer is not null then raise exception 'answer already set'; end if;
+  if new.status not in ('accepted','rejected','ended') then raise exception 'callee cannot set this status'; end if;
+ else
+  raise exception 'not a call participant';
+ end if;
+ new.updated_at=now();
+ return new;
+end $$;
+drop trigger if exists call_session_guard on public.call_sessions;
+create trigger call_session_guard before update on public.call_sessions for each row execute function public.guard_call_session_update();
+
+-- Also deny new message writes for currently banned accounts, including already-issued JWTs.
+drop policy if exists "members send messages" on public.messages;
+create policy "members send messages" on public.messages for insert to authenticated with check(
+ sender_id=auth.uid()
+ and not exists(select 1 from public.user_bans b where b.user_id=auth.uid() and (b.expires_at is null or b.expires_at>now()))
+ and exists(
+  select 1 from public.conversation_members cm join public.conversations c on c.id=cm.conversation_id
+  where cm.conversation_id=messages.conversation_id and cm.user_id=auth.uid()
+  and (c.kind<>'channel' or cm.role in ('owner','admin') or c.created_by=auth.uid())
+ )
+);
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/supabase/migrations/005_call_signaling_hardening.sql
+################################################################################
+
+-- ARAD CHAT v0.5 hardening for WebRTC call signaling.
+-- Apply after migrations 001-004 and the base/admin schemas.
+
+create or replace function public.guard_call_session_updates()
+returns trigger
+language plpgsql
+security invoker
+set search_path = public
+as $$
+declare
+  actor uuid := auth.uid();
+begin
+  if actor is null then
+    raise exception 'authentication required';
+  end if;
+  if new.id <> old.id
+     or new.conversation_id <> old.conversation_id
+     or new.caller_id <> old.caller_id
+     or new.callee_id <> old.callee_id
+     or new.call_type <> old.call_type
+     or new.offer is distinct from old.offer
+     or new.created_at <> old.created_at then
+    raise exception 'immutable call fields cannot be changed';
+  end if;
+
+  if actor not in (old.caller_id, old.callee_id) then
+    raise exception 'call participant required';
+  end if;
+
+  if new.answer is distinct from old.answer and actor <> old.callee_id then
+    raise exception 'only callee may submit answer';
+  end if;
+
+  if new.status is distinct from old.status then
+    if old.status <> 'ringing' and new.status in ('accepted','rejected','missed','ringing') then
+      raise exception 'invalid call status transition';
+    end if;
+    if new.status in ('accepted','rejected') and actor <> old.callee_id then
+      raise exception 'only callee may accept or reject';
+    end if;
+    if new.status = 'missed' and actor <> old.caller_id then
+      raise exception 'only caller may mark call missed';
+    end if;
+    if new.status = 'ended' and (actor not in (old.caller_id, old.callee_id) or old.status not in ('ringing','accepted')) then
+      raise exception 'participant cannot end this call state';
+    end if;
+    if new.status not in ('accepted','rejected','ended','missed','ringing') then
+      raise exception 'invalid call status';
+    end if;
+  end if;
+
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+drop trigger if exists call_session_update_guard on public.call_sessions;
+create trigger call_session_update_guard
+before update on public.call_sessions
+for each row execute function public.guard_call_session_updates();
+
+-- Do not expose call signaling rows to anonymous users.
+revoke all on public.call_sessions from anon;
+revoke all on public.call_ice_candidates from anon;
+grant select, insert, update on public.call_sessions to authenticated;
+grant select, insert on public.call_ice_candidates to authenticated;
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/supabase/modules_schema.sql
+################################################################################
+
+-- Additional ARAD CHAT modules (schema foundation; server-side workflows still required)
+create table if not exists public.user_settings (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  theme text not null default 'dark' check (theme in ('dark','light')),
+  two_factor_enabled boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.contacts (
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  contact_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key(owner_id,contact_id), check(owner_id <> contact_id)
+);
+create table if not exists public.message_reactions (
+  message_id uuid not null references public.messages(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  emoji text not null,
+  created_at timestamptz not null default now(),
+  primary key(message_id,user_id,emoji)
+);
+create table if not exists public.message_pins (
+  conversation_id uuid not null references public.conversations(id) on delete cascade,
+  message_id uuid not null references public.messages(id) on delete cascade,
+  pinned_by uuid not null references auth.users(id),
+  created_at timestamptz not null default now(),
+  primary key(conversation_id,message_id)
+);
+create table if not exists public.saved_messages (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  message_id uuid not null references public.messages(id) on delete cascade,
+  saved_at timestamptz not null default now(),
+  primary key(user_id,message_id)
+);
+create table if not exists public.stories (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  media_path text not null,
+  caption text default '',
+  expires_at timestamptz not null default now() + interval '24 hours',
+  created_at timestamptz not null default now()
+);
+create table if not exists public.polls (
+  id uuid primary key default gen_random_uuid(),
+  conversation_id uuid not null references public.conversations(id) on delete cascade,
+  created_by uuid not null references auth.users(id),
+  question text not null,
+  options jsonb not null,
+  closes_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.poll_votes (
+  poll_id uuid not null references public.polls(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  option_index integer not null,
+  created_at timestamptz not null default now(),
+  primary key(poll_id,user_id)
+);
+create table if not exists public.scheduled_messages (
+  id uuid primary key default gen_random_uuid(),
+  conversation_id uuid not null references public.conversations(id) on delete cascade,
+  sender_id uuid not null references auth.users(id) on delete cascade,
+  body text not null,
+  send_at timestamptz not null,
+  sent_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.disappearing_settings (
+  conversation_id uuid primary key references public.conversations(id) on delete cascade,
+  seconds integer not null check(seconds in (60,3600,86400,604800)),
+  changed_by uuid not null references auth.users(id),
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.reports (
+  id uuid primary key default gen_random_uuid(),
+  reporter_id uuid references auth.users(id) on delete set null,
+  target_user_id uuid references auth.users(id) on delete set null,
+  target_message_id uuid references public.messages(id) on delete set null,
+  reason text not null,
+  status text not null default 'open',
+  created_at timestamptz not null default now()
+);
+create table if not exists public.user_bans (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  issued_by uuid not null references auth.users(id),
+  reason text not null,
+  expires_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.user_entitlements (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  is_premium boolean not null default false,
+  is_verified boolean not null default false,
+  premium_until timestamptz,
+  granted_by uuid references auth.users(id),
+  updated_at timestamptz not null default now()
+);
+create table if not exists public.devices (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  label text,
+  last_seen_at timestamptz not null default now(),
+  created_at timestamptz not null default now()
+);
+create table if not exists public.invite_codes (
+  code text primary key,
+  created_by uuid references auth.users(id),
+  max_uses integer not null default 1,
+  used_count integer not null default 0,
+  expires_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.bots (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  username text unique not null,
+  display_name text not null,
+  description text default '',
+  is_active boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.bot_commands (
+  id uuid primary key default gen_random_uuid(),
+  bot_id uuid not null references public.bots(id) on delete cascade,
+  command text not null,
+  response text not null,
+  unique(bot_id,command)
+);
+create table if not exists public.notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  title text not null,
+  body text not null,
+  read_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.admin_audit_logs (
+  id uuid primary key default gen_random_uuid(),
+  actor_id uuid references auth.users(id),
+  action text not null,
+  target_user_id uuid references auth.users(id),
+  details jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+-- IMPORTANT: Do not enable public access to these tables blindly.
+-- Apply per-table RLS and privileged admin operations through Edge Functions
+-- after defining the owner identity and authorization model.
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/supabase/schema.sql
+################################################################################
+
+-- ARAD CHAT starter schema. Apply in Supabase SQL Editor.
+create extension if not exists pgcrypto;
+
+create table if not exists public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  username text unique not null,
+  display_name text not null default 'کاربر',
+  bio text not null default '',
+  avatar_url text,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.conversations (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('direct','group','channel')),
+  title text,
+  created_by uuid not null references auth.users(id),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.conversation_members (
+  conversation_id uuid not null references public.conversations(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  role text not null default 'member',
+  joined_at timestamptz not null default now(),
+  primary key(conversation_id,user_id)
+);
+
+create table if not exists public.messages (
+  id uuid primary key default gen_random_uuid(),
+  conversation_id uuid not null references public.conversations(id) on delete cascade,
+  sender_id uuid not null references auth.users(id),
+  body text not null check (char_length(body) between 1 and 10000),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists messages_conversation_created_idx on public.messages(conversation_id,created_at);
+
+alter table public.profiles enable row level security;
+alter table public.conversations enable row level security;
+alter table public.conversation_members enable row level security;
+alter table public.messages enable row level security;
+
+create policy "profiles visible to authenticated" on public.profiles for select to authenticated using (true);
+create policy "users create own profile" on public.profiles for insert to authenticated with check (id = auth.uid());
+create policy "users update own profile" on public.profiles for update to authenticated using (id = auth.uid()) with check (id = auth.uid());
+
+create policy "members read conversations" on public.conversations for select to authenticated
+using (exists(select 1 from public.conversation_members m where m.conversation_id=id and m.user_id=auth.uid()));
+create policy "authenticated create conversation" on public.conversations for insert to authenticated
+with check (created_by=auth.uid());
+create policy "members read membership" on public.conversation_members for select to authenticated
+using (exists(select 1 from public.conversation_members m where m.conversation_id=conversation_id and m.user_id=auth.uid()));
+create policy "creator adds members" on public.conversation_members for insert to authenticated
+with check (exists(select 1 from public.conversations c where c.id=conversation_id and c.created_by=auth.uid()));
+create policy "members read messages" on public.messages for select to authenticated
+using (exists(select 1 from public.conversation_members m where m.conversation_id=conversation_id and m.user_id=auth.uid()));
+create policy "members send messages" on public.messages for insert to authenticated
+with check (sender_id=auth.uid() and exists(select 1 from public.conversation_members m where m.conversation_id=conversation_id and m.user_id=auth.uid()));
+
+-- Enable Realtime for messages in Dashboard > Database > Replication if not enabled automatically.
+
+================================================================================
+
+################################################################################
+FILE: arad-chat-v05/sw.js
+################################################################################
+
+const CACHE='arad-chat-shell-v03';
+const SHELL=['/','/index.html','/manifest.webmanifest','/icon.svg'];
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL))));
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key))))));
+self.addEventListener('fetch',event=>{
+  const url=new URL(event.request.url);
+  if(event.request.method!=='GET'||url.origin!==self.location.origin||url.pathname.startsWith('/rest/')||url.pathname.startsWith('/auth/'))return;
+  event.respondWith(fetch(event.request).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));}return response;}).catch(()=>caches.match(event.request).then(hit=>hit||caches.match('/index.html'))));
+});
+
+================================================================================
+
